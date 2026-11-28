@@ -52,7 +52,7 @@ export function DesignSystemScreen() {
     <Text style={styles.typeTitle}>Cada camino empieza aquí.</Text><Text style={styles.body}>Cuerpo 16 / 24 · Etiqueta 14 / 20 · Ayuda 12 / 18. Los precios usan números tabulares.</Text>
     {title('Modelos de pantalla', 'Bienvenida: escena + saludo + acciones. Mapa: lienzo + ficha inferior. Cuenta y ajustes: encabezado + lista. Formularios: etiquetas + errores + acción. No se inventan personas, valoraciones ni tiempos de llegada.')}
     <View style={styles.scene}><CoastalScene /></View>
-    {title('Movimiento con intención', 'Pulsación 100 / 140 ms. Panel 220 / 140 ms. Espuma 2.400 ms una vez, con Omitir. Sin audio, rebotes ni bucles ornamentales. Reducir movimiento elimina el desplazamiento de bienvenida.')}
+    {title('Movimiento con intención', 'Pulsación 100 / 140 ms. Panel 220 / 140 ms. Espuma 3.400 ms una vez: la marca completa primero y luego la ola, con Salir. Sin audio, rebotes ni bucles ornamentales. Reducir movimiento elimina el desplazamiento de bienvenida.')}
     <GlassButton label="Ir al mapa" variant="ghost" onPress={() => router.replace('/')} />
   </ScrollView>;
 }

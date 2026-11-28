@@ -49,6 +49,8 @@ export const destinoGuardia = (segmentos: string[], estado: EstadoGuardia): stri
   if (!estado.isInitialized) return null;
   // Información de cuenta, privacidad y ayuda está disponible también para visitantes.
   if (segmentos[0] === '(settings)') return null;
+  // La presentación se puede volver a ver con o sin sesión (021, criterio 9).
+  if (segmentos[0] === 'bienvenida') return null;
 
   const inAuthGroup = segmentos[0] === '(auth)';
   const inAppGroup = segmentos[0] === '(app)';

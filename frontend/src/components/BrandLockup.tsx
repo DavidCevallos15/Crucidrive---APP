@@ -2,14 +2,16 @@ import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { COLORS, FONTS, SPACING } from '../constants/theme';
 
-export function BrandLockup({ compact = false }: { compact?: boolean }) {
+/** `onMarkLoad`: avisa cuando el ícono ya se pintó (la ola de 021 lo espera). */
+/** `soloIcono`: barras estrechas donde el nombre no cabe junto a otros botones (021). */
+export function BrandLockup({ compact = false, onMarkLoad, soloIcono = false }: { compact?: boolean; onMarkLoad?: () => void; soloIcono?: boolean }) {
   return (
     <View style={styles.row} accessibilityLabel="CruciDrive">
-      <Image source={require('../../assets/brand-mark.png')} style={[compact ? styles.small : styles.mark, { tintColor: COLORS.wine }]} accessible={false} />
-      <View>
+      <Image source={require('../../assets/brand-mark.png')} style={[compact ? styles.small : styles.mark, { tintColor: COLORS.wine }]} accessible={false} onLoad={onMarkLoad} />
+      {!soloIcono && <View>
         <Text style={[styles.name, compact && styles.compactName]}>Cruci<Text style={styles.accent}>Drive</Text></Text>
         {!compact && <Text style={styles.caption}>Tu camino por Crucita.</Text>}
-      </View>
+      </View>}
     </View>
   );
 }
