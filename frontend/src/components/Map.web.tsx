@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, forwardRef, useContext, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { COLORS } from '../constants/theme';
 import { regionToBbox, type MapRegionLike } from '../utils/mapBbox';
@@ -120,8 +120,13 @@ type MapViewProps = {
   [otra: string]: unknown;
 };
 
-const MapView = (props: MapViewProps) => {
-  const { children, style, initialRegion, region, showsUserLocation, onPress } = props;
+/** Lo que usan las pantallas por ref, igual que en react-native-maps (021, «Mi ubicación»). */
+export type MapaWebRef = { animateToRegion(region: MapRegionLike, duracionMs?: number): void };
+
+const MapView = forwardRef<MapaWebRef, MapViewProps>((props, ref) => {
+  const { children, style, initialRegion, region, showsUserLocation, onPress } = props as MapViewProps;
+  // Región pedida por «Mi ubicación» cuando el mapa es el respaldo de OpenStreetMap.
+  const [regionOsm, setRegionOsm] = useState<MapRegionLike | null>(null);
   const [mapaAutorizado, setMapaAutorizado] = useState<boolean>(() => allowsGoogleMapsByPreferences(readWebPreferences()));
   const [modo, setModo] = useState<'google' | 'osm'>(
     usarGoogleMaps(CLAVE) && !claveRechazada && allowsGoogleMapsByPreferences(readWebPreferences()) ? 'google' : 'osm',
@@ -130,6 +135,18 @@ const MapView = (props: MapViewProps) => {
   const contenedor = useRef<HTMLDivElement | null>(null);
   const alTocar = useRef(onPress);
   alTocar.current = onPress;
+
+  useImperativeHandle(ref, () => ({
+    animateToRegion(destino: MapRegionLike) {
+      if (mapa) {
+        const vista = vistaDesdeRegion(destino, contenedor.current?.clientHeight || undefined);
+        mapa.panTo(vista.center);
+        mapa.setZoom(vista.zoom);
+      } else {
+        setRegionOsm(destino);
+      }
+    },
+  }), [mapa]);
 
   // Escucha cambios en las preferencias web (spec 019, criterio 11).
   useEffect(() => subscribeWebPreferences((prefs) => {
@@ -208,7 +225,7 @@ const MapView = (props: MapViewProps) => {
     };
   }, [mapa, showsUserLocation]);
 
-  if (modo === 'osm') return <MapaOsm style={style} region={region ?? initialRegion}>{children}</MapaOsm>;
+  if (modo === 'osm') return <MapaOsm style={style} region={regionOsm ?? region ?? initialRegion} onPress={onPress}>{children}</MapaOsm>;
 
   return (
     <View style={[styles.container, style]}>
@@ -221,24 +238,42 @@ const MapView = (props: MapViewProps) => {
       <MapaContexto.Provider value={mapa}>{children}</MapaContexto.Provider>
     </View>
   );
-};
+});
+MapView.displayName = 'MapView';
 
 /** Respaldo de OpenStreetMap (criterio 15): sin clave, sin Google o con la clave rechazada. */
-const MapaOsm = ({ children, style, region }: { children?: React.ReactNode; style?: any; region?: MapRegionLike }) => (
-  <View style={[styles.container, style]}>
-    {React.createElement('iframe', {
-      title: 'Mapa de Crucita',
-      src: `https://www.openstreetmap.org/export/embed.html?bbox=${regionToBbox(region ?? REGION_CRUCITA)}&layer=mapnik`,
-      style: { border: 0, width: '100%', height: '100%' },
-    })}
-    <View style={styles.scrim} pointerEvents="none" />
-    <Text style={styles.attribution} pointerEvents="none">
-      © Colaboradores de OpenStreetMap
-    </Text>
-    {/* Fuera de Google no hay contexto: los Marker no dibujan nada. */}
-    {children}
-  </View>
-);
+const MapaOsm = ({ children, style, region, onPress }: { children?: React.ReactNode; style?: any; region?: MapRegionLike; onPress?: MapViewProps['onPress'] }) => {
+  const marco = useRef<HTMLIFrameElement | null>(null);
+  const centro = region ?? REGION_CRUCITA;
+  // El iframe no entrega sus clics a la página. Cuando el foco pasa al iframe, la ventana
+  // pierde el foco: eso cuenta como tocar el mapa (021, criterio 2).
+  useEffect(() => {
+    if (!onPress || typeof window === 'undefined') return undefined;
+    const alPerderFoco = () => {
+      if (document.activeElement && document.activeElement === marco.current) {
+        onPress(eventoToque(centro.latitude, centro.longitude));
+      }
+    };
+    window.addEventListener('blur', alPerderFoco);
+    return () => window.removeEventListener('blur', alPerderFoco);
+  }, [onPress, centro.latitude, centro.longitude]);
+  return (
+    <View style={[styles.container, style]}>
+      {React.createElement('iframe', {
+        ref: marco,
+        title: 'Mapa de Crucita',
+        src: `https://www.openstreetmap.org/export/embed.html?bbox=${regionToBbox(centro)}&layer=mapnik`,
+        style: { border: 0, width: '100%', height: '100%' },
+      })}
+      <View style={styles.scrim} pointerEvents="none" />
+      <Text style={styles.attribution} pointerEvents="none">
+        © Colaboradores de OpenStreetMap
+      </Text>
+      {/* Fuera de Google no hay contexto: los Marker no dibujan nada. */}
+      {children}
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   container: {

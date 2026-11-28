@@ -2,6 +2,18 @@
 
 ## HISTORIAL DE LOGS:
 
+## [1.96.0] - 2026-11-28 (Hora Local)
+
+### feat(021): hoja del mapa plegable, «Mi ubicación», presentación a pedido y tutoriales
+- **Pedido:** David, con tres videos del 28 nov (Android y `app.tricimoto.app`). Spec en `specs/021-hoja-presentacion-y-tutoriales/`.
+- **Hoja del pasajero:** se pliega deslizando la cabecera hacia abajo, tocando el asa o tocando el mapa; se abre hacia arriba o con «Ver opciones». No desmonta lo escrito. Se abre sola al cambiar el panel, el servicio o el estado del viaje. En la web con OpenStreetMap, el toque al iframe se detecta por el `blur` de la ventana.
+- **«Mi ubicación»:** botón sobre la hoja, a la derecha; pide permiso si falta. `Map.web.tsx` ahora acepta `ref` con `animateToRegion`, como `react-native-maps`.
+- **Barra superior:** el mapa suma «Inicio» (casa) y, sin sesión, «Iniciar sesión». La presentación suma «Regresar» e «Iniciar sesión». El menú suma «Inicio: presentación». La guardia deja ver `/bienvenida` con sesión.
+- **Ola:** la marca se ve completa y quieta antes de la ola, que ya no la corta. Espera el ícono (máximo 1,5 s). Botón «Salir ✕» arriba (antes «Omitir» abajo). Dura 3,4 s. Al tocar «Cerrar sesión» se ve la ola de despedida y la presentación en lugar del mapa.
+- **Tutoriales:** «Cómo pedir tu tricimoto», «Cómo enviar una encomienda» y «Empieza a conducir» (registro, aprobación, bono de 2,00 USD una vez por cédula, créditos y recargas sin datos de pago). Una vez por teléfono; se repiten desde Ayuda.
+- **Pruebas:** `frontend/tests/hojaPresentacion021.test.ts` (22). Frontend 611/611, `tsc --noEmit` sin errores. Revisado en el export web a 390 × 844 y 1440 × 900.
+- **Pendiente:** T8, prueba de David en el APK.
+
 ## [1.95.1] - 2026-11-27 (Hora Local)
 
 ### fix(web): vista previa con logo al compartir app.tricimoto.app

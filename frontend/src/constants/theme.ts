@@ -193,7 +193,7 @@ export const ANIMATION = {
 
   /** Entrada de paneles: corta, para que la interfaz se sienta inmediata (< 300 ms) */
   enterDuration: 220,
-  welcomeDuration: 2400,
+  welcomeDuration: 3400,
   pressInDuration: 100,
   pressOutDuration: 140,
   /** Salida: más rápida que la entrada, el sistema responde enseguida */

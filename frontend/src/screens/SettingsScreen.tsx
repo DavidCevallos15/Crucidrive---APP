@@ -21,6 +21,8 @@ import { textoActualizacion } from '../utils/actualizacion';
 import { DeleteAccountPanel } from '../components/DeleteAccountPanel';
 import { TEXTO_INSTALAR, leerEntorno, pasosInstalar } from '../utils/instalarIphone';
 import { requestOpenWebPreferencesModal } from '../utils/preferenciasWeb';
+import { TutorialModal } from '../components/TutorialModal';
+import { TUTORIALES, type TutorialId } from '../utils/tutoriales';
 
 export type SettingsPage = 'configuracion' | 'cuenta' | 'privacidad' | 'seguridad' | 'ayuda' | 'acerca';
 const titles: Record<SettingsPage, string> = { configuracion: 'Configuración', cuenta: 'Mi cuenta', privacidad: 'Privacidad y mis datos', seguridad: 'Seguridad y emergencias', ayuda: '¿Cómo te ayudamos?', acerca: 'Acerca de CruciDrive' };
@@ -33,6 +35,8 @@ export default function SettingsScreen({ page }: { page: SettingsPage }) {
   const [location, setLocation] = useState('Consultando…');
   const [notifications, setNotifications] = useState('Consultando…');
   const [feedback, setFeedback] = useState<string | null>(null);
+  // Tutoriales a pedido desde Ayuda (spec 021, criterio 18).
+  const [tutorialAbierto, setTutorialAbierto] = useState<TutorialId | null>(null);
   const refresh = useCallback(async () => {
     try { const p = await Location.getForegroundPermissionsAsync(); setLocation(p.granted ? 'Permitida' : p.canAskAgain ? 'Sin activar' : 'Desactivada'); }
     catch { setLocation('No disponible'); }
@@ -141,6 +145,10 @@ export default function SettingsScreen({ page }: { page: SettingsPage }) {
       </>}
       {page === 'ayuda' && <>
         <Text style={styles.intro}>Respuestas para usar los servicios que CruciDrive ofrece en Crucita.</Text>
+        <Text style={styles.group}>Tutoriales</Text>
+        {row(TUTORIALES.pasajero.titulo, 'Paso a paso para pedir un viaje', 'navigate-outline', () => setTutorialAbierto('pasajero'))}
+        {row(TUTORIALES.encomienda.titulo, 'Recogida, entrega y precio por chat', 'cube-outline', () => setTutorialAbierto('encomienda'))}
+        {row(TUTORIALES.conductor.titulo, 'Registro, créditos y bono de bienvenida', 'car-outline', () => setTutorialAbierto('conductor'))}
         {Platform.OS === 'web' && paragraph(TEXTO_INSTALAR.titulo, pasosInstalar(leerEntorno()).map((p, i) => `${i + 1}. ${p}`).join('\n'))}
         {paragraph('¿Cómo solicito una tricimoto?', 'Elige Tricimoto, indica desde dónde sales y a dónde vas. Revisa el número de pasajeros y el total antes de solicitar. Necesitas una cuenta para confirmar.')}
         {paragraph('¿Cómo envío una encomienda?', 'Elige Encomienda. Indica recogida, destino, contenido y quién recibe. Una vez que un conductor acepte, usa el chat para acordar el precio antes de entregar el paquete.')}
@@ -159,6 +167,7 @@ export default function SettingsScreen({ page }: { page: SettingsPage }) {
       </>}
       {feedback && <View style={styles.feedback} accessibilityRole="alert"><Text style={styles.body}>{feedback}</Text></View>}
     </ScrollView>
+    <TutorialModal tutorial={tutorialAbierto ? TUTORIALES[tutorialAbierto] : null} onCerrar={() => setTutorialAbierto(null)} />
   </View>;
 }
 

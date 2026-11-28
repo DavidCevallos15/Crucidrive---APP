@@ -9,6 +9,7 @@ import { mensajeDeAuth, resultadoDeRegistro } from '../utils/mensajesAuth';
 import { registroAvisos } from '../servicios/avisos';
 import { detenerSeguimientoFondo } from '../tareas/ubicacionFondo';
 import { captureAccountScope } from '../utils/accountScope';
+import { marcarDespedida, olvidarDespedida } from '../utils/despedida';
 import { closeAccountSession } from '../utils/closeAccountSession';
 
 /** Resultado de una acción de cuenta: ok, o un mensaje listo para mostrar. */
@@ -254,6 +255,8 @@ export const useSupabaseAuth = ({ bootstrap = false }: { bootstrap?: boolean } =
   // ─── Cerrar sesión ────────────────────────────────────────
   const signOut = useCallback(async () => {
     if (!useAuthStore.getState().beginSignOut()) return;
+    // Al terminar, la pantalla pública muestra la ola de despedida (021, criterio 13).
+    marcarDespedida();
     setAuthError(null);
     let error: string | null = null;
     try {
@@ -274,6 +277,7 @@ export const useSupabaseAuth = ({ bootstrap = false }: { bootstrap?: boolean } =
       console.error('[Auth] Error al cerrar sesión:', err);
       error = 'No se pudo confirmar el cierre. Revisa tu conexión y pulsa Cerrar sesión para reintentar.';
     } finally {
+      if (error) olvidarDespedida();
       useAuthStore.getState().endSignOut(error);
     }
   }, [clearSession, setLoading]);

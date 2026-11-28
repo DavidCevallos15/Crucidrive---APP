@@ -113,6 +113,7 @@ function MenuDrawer({ open, setOpen }: { open: boolean; setOpen: (open: boolean)
             </> : row(profile?.rol === 'admin' ? 'Administración' : 'Consola del conductor', 'map-outline', () => go(home))}
             {session && profile && row('Mi cuenta', 'person-circle-outline', () => go('/(settings)/cuenta'))}
             <Text style={styles.group}>Tu app</Text>
+            {row('Inicio: presentación', 'home-outline', () => go('/bienvenida'))}
             {row('Configuración', 'settings-outline', () => go('/(settings)/configuracion'))}
             {row('Seguridad y emergencias', 'shield-checkmark-outline', () => go('/(settings)/seguridad'))}
             {row('Ayuda', 'help-circle-outline', () => go('/(settings)/ayuda'))}

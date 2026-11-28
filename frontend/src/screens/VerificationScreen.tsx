@@ -11,6 +11,8 @@ import { subirFoto, type TipoFoto } from '../utils/subirFoto';
 import { normalizarCedula, validarCedula } from '../utils/validators';
 import { API_CONFIG } from '../constants/config';
 import { COLORS, FONTS, SPACING } from '../constants/theme';
+import { TutorialModal } from '../components/TutorialModal';
+import { useTutorialPrimeraVez } from '../hooks/useTutorial';
 
 type Fotos = Record<TipoFoto, string | null>;
 
@@ -27,6 +29,8 @@ const FOTOS: { tipo: TipoFoto; titulo: string; ayuda: string }[] = [
  */
 export const VerificationScreen: React.FC = () => {
   const { user, verification, verificationChecked, fetchVerification, signOut, isSigningOut, authError } = useSupabaseAuth();
+  // Conductor nuevo: cómo registrarse, créditos y bono de bienvenida (spec 021, criterio 17).
+  const { tutorial, cerrar: cerrarTutorial } = useTutorialPrimeraVez('conductor', true);
 
   const [cedula, setCedula] = useState('');
   const [fotos, setFotos] = useState<Fotos>({ conductor: null, cedula: null, vehiculo: null });
@@ -95,6 +99,7 @@ export const VerificationScreen: React.FC = () => {
           <GlassButton label={isSigningOut ? 'Cerrando sesión…' : 'Cerrar sesión'} onPress={signOut} loading={isSigningOut} variant="ghost" size="sm" style={styles.salir} />
           {authError && <Text style={styles.errorGeneral} accessibilityRole="alert">{authError}</Text>}
         </GlassCard>
+        <TutorialModal tutorial={tutorial} onCerrar={cerrarTutorial} />
       </AuthScaffold>
     );
   }
@@ -157,6 +162,7 @@ export const VerificationScreen: React.FC = () => {
         <GlassButton label={isSigningOut ? 'Cerrando sesión…' : 'Cerrar sesión'} onPress={signOut} loading={isSigningOut} variant="ghost" size="sm" style={styles.salir} />
         {authError && <Text style={styles.errorGeneral} accessibilityRole="alert">{authError}</Text>}
       </GlassCard>
+      <TutorialModal tutorial={tutorial} onCerrar={cerrarTutorial} />
     </AuthScaffold>
   );
 };

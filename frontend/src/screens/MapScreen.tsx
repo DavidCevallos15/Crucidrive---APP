@@ -1,4 +1,4 @@
-import React, { useEffect, useCallback, useMemo, useState } from 'react';
+import React, { useEffect, useCallback, useMemo, useRef, useState } from 'react';
 import {
   StyleSheet,
   View,
@@ -7,8 +7,10 @@ import {
   Alert,
   Linking,
   ScrollView,
+  Keyboard,
   useWindowDimensions,
 } from 'react-native';
+import type NativeMapView from 'react-native-maps';
 import MapView, { Marker } from '../components/Map';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -35,7 +37,7 @@ import { distanciaMetros } from '../utils/geo';
 import { useLocationStore, type NearbyDriver } from '../store/useLocationStore';
 import { useRideStore, type ActiveRide } from '../store/useRideStore';
 import { SECTORS, MAX_PASSENGERS } from '../constants/sectors';
-import { COLORS, FONTS, SPACING, SHAPES, Z_INDEX } from '../constants/theme';
+import { COLORS, EFFECTS, FONTS, SPACING, SHAPES, Z_INDEX } from '../constants/theme';
 import { PANEL_IN, PANEL_OUT } from '../constants/motion';
 import { AVISO_FUERA_ZONA, estadoZona, gpsDeServicio } from '../utils/zonaServicio';
 import { useRouter } from 'expo-router';
@@ -47,6 +49,11 @@ import { useSinInternet } from '../hooks/useSinInternet';
 import { AvisoSinInternet } from '../components/AvisoSinInternet';
 import { PlanoSectores } from '../components/PlanoSectores';
 import { HojaDesplazable } from '../components/HojaDesplazable';
+import { HojaPlegable } from '../components/HojaPlegable';
+import { TutorialModal } from '../components/TutorialModal';
+import { useTutorialPrimeraVez } from '../hooks/useTutorial';
+import { fondoBotonUbicacion, llaveApertura } from '../utils/hojaMapa';
+import { LOCATION_CONFIG } from '../constants/config';
 import { HojaCierreViaje } from '../components/HojaCierreViaje';
 import { TarjetaViajePasajero } from '../components/TarjetaViajePasajero';
 import { MotivoCancelacion } from '../components/MotivoCancelacion';
@@ -71,6 +78,16 @@ import {
 
 /** Panel visible cuando no hay un viaje en marcha. */
 type Panel = 'destino' | 'origen' | 'ficha';
+
+/** Fila de la hoja plegada durante un viaje (021, criterio 1). */
+const RESUMEN_VIAJE: Partial<Record<ActiveRide['status'], string>> = {
+  solicitado: 'Buscando tricimoto…',
+  sin_conductor: 'Nadie aceptó todavía',
+  aceptado: 'Tu conductor viene en camino',
+  en_curso: 'Viaje en curso',
+  finalizado: 'Llegaste a tu destino',
+  cancelado: 'Viaje cancelado',
+};
 
 /** Plano sin internet (017, P3): debajo de la fila del menú, dentro del 35 % que el mapa deja libre. */
 const PLANO_TOPE = 72;
@@ -108,7 +125,7 @@ export const MapScreen: React.FC = () => {
   const [parcelError, setParcelError] = useState<string | null>(null);
   const router = useRouter();
   const session = useAuthStore((st) => st.session);
-  const { userCoords, currentSectorId, hasPermission } = useLocation(false);
+  const { userCoords, currentSectorId, hasPermission, getCurrentPosition } = useLocation(false);
   const socket = useSocket();
   const { joinSector, onEvent } = socket;
   const viaje = useViajePasajero(socket);
@@ -135,6 +152,40 @@ export const MapScreen: React.FC = () => {
   const [eligiendoMotivo, setEligiendoMotivo] = useState(false);
   const [terminando, setTerminando] = useState(false);
   const busqueda = useBuscarLugares();
+
+  // ─── Hoja plegable y «Mi ubicación» (spec 021) ────────────
+  const mapRef = useRef<NativeMapView>(null);
+  const [plegada, setPlegada] = useState(false);
+  const [altoHoja, setAltoHoja] = useState(0);
+  const plegar = useCallback(() => { Keyboard.dismiss(); setPlegada(true); }, []);
+  const desplegar = useCallback(() => setPlegada(false), []);
+  const medirHoja = useCallback((e: { nativeEvent: { layout: { height: number } } }) => setAltoHoja(e.nativeEvent.layout.height), []);
+  // Un cambio de panel, de servicio o del estado del viaje abre la hoja (criterio 4).
+  const apertura = llaveApertura(panel, service, activeRide?.status ?? null);
+  useEffect(() => { setPlegada(false); }, [apertura]);
+
+  // Tutoriales de primera vez (criterios 15 y 16): el de encomiendas, al elegirla.
+  const tutorialViaje = useTutorialPrimeraVez('pasajero', !isParcel);
+  const tutorialEncomienda = useTutorialPrimeraVez('encomienda', isParcel);
+  const tutorial = tutorialEncomienda.tutorial ?? tutorialViaje.tutorial;
+  const cerrarTutorial = tutorialEncomienda.tutorial ? tutorialEncomienda.cerrar : tutorialViaje.cerrar;
+
+  const irAMiUbicacion = useCallback(async () => {
+    const coords = await getCurrentPosition();
+    if (!coords) {
+      Alert.alert('Activa tu ubicación', 'Para centrar el mapa en ti, permite la ubicación en Configuración. También puedes elegir tu sector a mano.', [
+        { text: 'Ahora no', style: 'cancel' },
+        { text: 'Abrir Configuración', onPress: () => router.push('/(settings)/configuracion' as never) },
+      ]);
+      return;
+    }
+    mapRef.current?.animateToRegion({
+      latitude: coords.lat,
+      longitude: coords.lng,
+      latitudeDelta: LOCATION_CONFIG.defaultRegion.latitudeDelta / 2,
+      longitudeDelta: LOCATION_CONFIG.defaultRegion.longitudeDelta / 2,
+    }, 450);
+  }, [getCurrentPosition, router]);
 
   const { formattedPrice, formattedPricePerPerson } = useTariff(passengers);
 
@@ -393,6 +444,8 @@ export const MapScreen: React.FC = () => {
       {/* ─── MAPA DE PANTALLA COMPLETA ──────────────────────── */}
       <MapView
         key={zona}
+        ref={mapRef}
+        onPress={plegar}
         style={StyleSheet.absoluteFill}
         initialRegion={initialRegion}
         showsUserLocation={!fueraDeZona}
@@ -465,8 +518,21 @@ export const MapScreen: React.FC = () => {
         pointerEvents="box-none"
       >
         <View style={styles.statusRow}>
-        <AppMenuButton />
-        {sinInternet && <AvisoSinInternet />}
+          <View style={styles.barraIzquierda}>
+            <AppMenuButton />
+            <PressableScale onPress={() => router.push('/bienvenida' as never)} accessibilityRole="button" accessibilityLabel="Inicio: presentación de CruciDrive" style={styles.botonBarra}>
+              <Ionicons name="home-outline" size={22} color={COLORS.glassTextDark} />
+            </PressableScale>
+          </View>
+          <View style={styles.barraDerecha}>
+            {sinInternet && <AvisoSinInternet />}
+            {!session && (
+              <PressableScale onPress={() => router.push('/(auth)/login' as never)} accessibilityRole="button" accessibilityLabel="Iniciar sesión" style={styles.botonSesion}>
+                <Ionicons name="log-in-outline" size={18} color={COLORS.onBrand} />
+                <Text style={styles.botonSesionTexto}>Iniciar sesión</Text>
+              </PressableScale>
+            )}
+          </View>
         </View>
       </Animated.View>
 
@@ -477,12 +543,19 @@ export const MapScreen: React.FC = () => {
           entering={PANEL_IN}
           exiting={PANEL_OUT}
           style={[styles.destinationContainer, { bottom: separacion }]}
+          onLayout={medirHoja}
         >
           <GlassCard
             style={styles.destinationCard}
             noPadding
           >
-            {safetyHeader}
+            <HojaPlegable
+              plegada={plegada}
+              onPlegar={plegar}
+              onDesplegar={desplegar}
+              cabecera={safetyHeader}
+              resumen={panel === 'origen' ? isParcel ? '¿Dónde la recogemos?' : '¿Desde dónde sales?' : isParcel ? '¿Dónde la entregamos?' : '¿A dónde vas?'}
+            >
             <HojaDesplazable maxHeight={panelMaxHeight} contentContainerStyle={[styles.sheetBody, { paddingBottom: (conBarra ? 0 : insets.bottom) + SPACING.md }]} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
             {serviceSelector}
             <Text style={[styles.sectionTitle, compacta && styles.sectionTitleCompact]} accessibilityRole="header">
@@ -590,6 +663,7 @@ export const MapScreen: React.FC = () => {
               />
             )}
             </HojaDesplazable>
+            </HojaPlegable>
           </GlassCard>
         </Animated.View>
       )}
@@ -600,9 +674,16 @@ export const MapScreen: React.FC = () => {
           entering={PANEL_IN}
           exiting={PANEL_OUT}
           style={[styles.rideSheetContainer, { bottom: separacion }]}
+          onLayout={medirHoja}
         >
           <GlassCard style={styles.rideSheet} noPadding>
-            {safetyHeader}
+            <HojaPlegable
+              plegada={plegada}
+              onPlegar={plegar}
+              onDesplegar={desplegar}
+              cabecera={safetyHeader}
+              resumen={isParcel ? 'Encomienda · precio a convenir' : `Total ${formattedPrice} USD`}
+            >
             <HojaDesplazable maxHeight={sheetMaxHeight} contentContainerStyle={[styles.sheetBody, { paddingBottom: (conBarra ? 0 : insets.bottom) + SPACING.md }]} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
             {serviceSelector}
             {/* Encabezado con el total */}
@@ -700,6 +781,7 @@ export const MapScreen: React.FC = () => {
               style={styles.cancelButton}
             />
             </HojaDesplazable>
+            </HojaPlegable>
           </GlassCard>
         </Animated.View>
       )}
@@ -711,9 +793,16 @@ export const MapScreen: React.FC = () => {
           entering={PANEL_IN}
           exiting={PANEL_OUT}
           style={[styles.rideSheetContainer, { bottom: separacion }]}
+          onLayout={medirHoja}
         >
           <GlassCard style={styles.rideSheet} noPadding>
-            {safetyHeader}
+            <HojaPlegable
+              plegada={plegada}
+              onPlegar={plegar}
+              onDesplegar={desplegar}
+              cabecera={safetyHeader}
+              resumen={RESUMEN_VIAJE[activeRide.status] ?? 'Tu viaje'}
+            >
             {activeRide.status === 'finalizado' ? (
               <HojaCierreViaje
                 ride={activeRide}
@@ -757,9 +846,24 @@ export const MapScreen: React.FC = () => {
                 />
               </HojaDesplazable>
             )}
+            </HojaPlegable>
           </GlassCard>
         </Animated.View>
       )}
+
+      {/* ─── MI UBICACIÓN (021, criterios 6 y 7): sobre la hoja, sube y baja con ella ─ */}
+      {altoHoja > 0 && (
+        <PressableScale
+          onPress={() => void irAMiUbicacion()}
+          accessibilityRole="button"
+          accessibilityLabel="Mi ubicación: centrar el mapa en mí"
+          style={[styles.botonUbicacion, { bottom: fondoBotonUbicacion(separacion, altoHoja) }]}
+        >
+          <Ionicons name="locate" size={24} color={COLORS.wine} />
+        </PressableScale>
+      )}
+
+      <TutorialModal tutorial={tutorial} onCerrar={cerrarTutorial} />
 
       <MotivoCancelacion
         visible={eligiendoMotivo}
@@ -942,6 +1046,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: SPACING.sm,
+  },
+  barraIzquierda: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
+  barraDerecha: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, flexShrink: 1, justifyContent: 'flex-end' },
+  botonBarra: { width: 48, height: 48, borderRadius: 16, backgroundColor: COLORS.darkBg, alignItems: 'center', justifyContent: 'center' },
+  botonSesion: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 48, paddingHorizontal: SPACING.md, borderRadius: 16, backgroundColor: COLORS.wine },
+  botonSesionTexto: { color: COLORS.onBrand, fontFamily: 'Inter-Medium', fontSize: FONTS.sizes.sm },
+  botonUbicacion: {
+    position: 'absolute',
+    right: SPACING.md,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: COLORS.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: Z_INDEX.bottomSheet,
+    borderWidth: 1,
+    borderColor: COLORS.outline,
+    ...EFFECTS.shadowLight,
   },
   statusText: {
     color: COLORS.glassTextDark,
