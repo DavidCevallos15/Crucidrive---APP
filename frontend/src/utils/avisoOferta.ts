@@ -10,9 +10,13 @@ export type DatosAviso =
   | { tipo: 'oferta'; viajeId: string; venceEn: number | null }
   | { tipo: 'oferta_retirada'; viajeId: string }
   | { tipo: 'viaje_aceptado'; viajeId: string }
-  | { tipo: 'viaje_sin_conductor'; viajeId: string };
+  | { tipo: 'viaje_sin_conductor'; viajeId: string }
+  // 022: avisos al conductor sin viaje asociado.
+  | { tipo: 'cupo' }
+  | { tipo: 'demanda' };
 
 const TIPOS = new Set(['oferta', 'oferta_retirada', 'viaje_aceptado', 'viaje_sin_conductor']);
+const TIPOS_CONDUCTOR = new Set(['cupo', 'demanda']);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const comoObjeto = (valor: unknown): Record<string, unknown> | null => {
@@ -38,6 +42,7 @@ export const leerDatosAviso = (crudo: unknown): DatosAviso | null => {
     return leerDatosAviso(objeto.dataString ?? objeto.body ?? null);
   }
   const { tipo, viajeId } = objeto;
+  if (TIPOS_CONDUCTOR.has(tipo)) return { tipo } as DatosAviso;
   if (!TIPOS.has(tipo) || typeof viajeId !== 'string' || !UUID.test(viajeId)) return null;
   if (tipo === 'oferta') {
     const venceEn = typeof objeto.venceEn === 'number' ? objeto.venceEn : null;
@@ -113,6 +118,8 @@ export const OFERTA_NO_DISPONIBLE = 'Esta oferta ya no está disponible';
 /** Adónde lleva tocar un aviso (criterios 7 y 10). */
 export type DestinoAviso =
   | { pathname: '/(app)/(driver)'; params: { oferta: string } }
+  | { pathname: '/(app)/(driver)' }
+  | { pathname: '/(app)/(driver)/creditos' }
   | { pathname: '/(app)/(passenger)' };
 
 /**
@@ -125,6 +132,9 @@ export const destinoDeAviso = (datos: DatosAviso | null, rol: string | null): De
   if (datos.tipo === 'oferta' && rol === 'conductor') {
     return { pathname: '/(app)/(driver)', params: { oferta: datos.viajeId } };
   }
+  // 022: «cupo» abre «Mis créditos»; «demanda» abre la consola para conectarse.
+  if (datos.tipo === 'cupo' && rol === 'conductor') return { pathname: '/(app)/(driver)/creditos' };
+  if (datos.tipo === 'demanda' && rol === 'conductor') return { pathname: '/(app)/(driver)' };
   if ((datos.tipo === 'viaje_aceptado' || datos.tipo === 'viaje_sin_conductor') && rol === 'pasajero') {
     return { pathname: '/(app)/(passenger)' };
   }

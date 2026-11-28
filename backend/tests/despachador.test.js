@@ -356,6 +356,8 @@ const crearAvisosFalsos = ({ conToken = [], fallar = false } = {}) => {
     retirada: accion(),
     aceptado: accion(),
     sinConductor: accion(),
+    demanda: accion(),
+    saldo: accion(),
   };
 };
 
@@ -406,6 +408,40 @@ describe('T6 · despacho con avisos (paso 004, criterios 6, 8, 10 y 12; plan P5 
     const { despachador } = montar({ candidatos: [], avisos });
     await despachador.iniciar(VIAJE);
     expect(avisos.sinConductor).toHaveBeenCalledWith(PASAJERO, VIAJE);
+  });
+
+  test('022, criterio 6: sin ningún conductor disponible, aviso de demanda con el sector del pedido', async () => {
+    const avisos = crearAvisosFalsos();
+    const { despachador } = montar({ candidatos: [], avisos });
+    await despachador.iniciar(VIAJE);
+    expect(avisos.demanda).toHaveBeenCalledTimes(1);
+    expect(avisos.demanda).toHaveBeenCalledWith('malecon');
+  });
+
+  test('022, criterio 6: si hubo conductores disponibles y nadie aceptó, no hay aviso de demanda', async () => {
+    const avisos = crearAvisosFalsos();
+    const { despachador } = montar({ candidatos: [A], avisos });
+    await despachador.iniciar(VIAJE);
+    await jest.advanceTimersByTimeAsync(200_000);
+    expect(avisos.demanda).not.toHaveBeenCalled();
+    despachador.detener();
+  });
+
+  test('022: un módulo de avisos sin demanda (o que lanza al instante) no detiene el cierre', async () => {
+    const avisos = crearAvisosFalsos();
+    avisos.demanda = jest.fn(() => { throw new Error('lanza al instante'); });
+    const { despachador } = montar({ candidatos: [], avisos });
+    await despachador.iniciar(VIAJE);
+    expect(avisos.sinConductor).toHaveBeenCalledWith(PASAJERO, VIAJE);
+  });
+
+  test('022, criterio 4: al aceptar se revisa el saldo del conductor', async () => {
+    const avisos = crearAvisosFalsos();
+    const { bd, despachador } = montar({ avisos });
+    await despachador.iniciar(VIAJE);
+    bd.aceptar(VIAJE, A);
+    await despachador.aceptado({ id: VIAJE, pasajero_id: PASAJERO, conductor_id: A }, { conductor: { id: A } });
+    expect(avisos.saldo).toHaveBeenCalledWith(A);
   });
 
   test('criterios 8 y 10: al aceptar, aviso al pasajero y retirada a los que la perdieron', async () => {

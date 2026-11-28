@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 023: dirección fija para imprimir y compartir (G3). Lleva a Google Play cuando la app esté publicada. -->
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#7F1139">
+  <title>Descargar CruciDrive</title>
+  <style>
+    :root { --vino: #7F1139; --crema: #FEE8C1; --papel: #FFFCF7; --texto: #291B25; --suave: #74636D; --borde: #E3D8D4; --verde: #27634D; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+      background: var(--papel); color: var(--texto); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+    main { width: 100%; max-width: 420px; background: #fff; border: 1px solid var(--borde); border-radius: 20px; overflow: hidden; }
+    header { background: var(--vino); color: var(--crema); padding: 20px 24px; font-size: 22px; font-weight: 700; }
+    section { padding: 28px 24px; }
+    .icono { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; margin-bottom: 16px; color: #fff; background: var(--vino); }
+    h1 { margin: 0 0 10px; font-size: 24px; line-height: 1.25; }
+    h2 { margin: 24px 0 8px; font-size: 18px; }
+    p, li { margin: 0 0 14px; font-size: 16px; line-height: 1.5; color: var(--suave); }
+    ol { padding-left: 20px; margin: 0 0 8px; }
+    a.boton, span.boton { display: block; text-align: center; margin-top: 16px; padding: 16px; border-radius: 14px; font-weight: 700;
+      font-size: 17px; text-decoration: none; min-height: 52px; }
+    a.boton { background: var(--vino); color: #fff; }
+    a.boton.secundario { background: #fff; color: var(--vino); border: 2px solid var(--vino); }
+    span.boton { background: #F5EFEA; color: var(--suave); border: 1px dashed var(--borde); }
+    a.boton:focus-visible { outline: 3px solid var(--texto); outline-offset: 3px; }
+    footer { padding: 14px 24px; border-top: 1px solid var(--borde); font-size: 13px; color: var(--suave); }
+    footer nav { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 8px; }
+    footer a { color: var(--vino); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>CruciDrive</header>
+    <section>
+      <div class="icono" aria-hidden="true">🛺</div>
+      <h1>Descarga CruciDrive</h1>
+      <p>Pide tricimoto o envía encomiendas en Crucita sin esperar en la calle.</p>
+
+      <div id="android">
+        <a class="boton" id="play" href="#" hidden>Descargar en Google Play</a>
+        <span class="boton" id="pronto">Próximamente en Google Play</span>
+      </div>
+
+      <div id="iphone">
+        <h2>¿Tienes iPhone?</h2>
+        <p>Usa CruciDrive desde Safari y agrégala a tu pantalla de inicio:</p>
+        <ol>
+          <li>Abre <strong>app.tricimoto.app</strong> en Safari.</li>
+          <li>Toca <strong>Compartir</strong> y luego <strong>Agregar a inicio</strong>.</li>
+        </ol>
+      </div>
+      <a class="boton secundario" href="https://app.tricimoto.app">Usar en el navegador</a>
+    </section>
+
+    <footer>
+      <div>CruciDrive no es un servicio de emergencias. En peligro, llama al 911.</div>
+      <nav aria-label="Documentos legales">
+        <a href="/privacidad">Privacidad</a>
+        <a href="/terminos">Términos</a>
+        <a href="/reembolsos">Reembolsos</a>
+        <a href="/eliminar-cuenta">Eliminar cuenta</a>
+      </nav>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      // 023, G1: el único valor que se cambia el día que la app quede publicada en Google Play.
+      // Vacío = «Próximamente». Publicada: 'https://play.google.com/store/apps/details?id=com.crucidrive.app'.
+      var PLAY_URL = '';
+
+      var ua = navigator.userAgent || '';
+      var esIphone = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      var esAndroid = /Android/i.test(ua);
+
+      if (PLAY_URL) {
+        var play = document.getElementById('play');
+        play.href = PLAY_URL;
+        play.hidden = false;
+        document.getElementById('pronto').hidden = true;
+        // En Android va directo a la ficha (criterio 2); el botón queda por si el navegador no redirige.
+        if (esAndroid) location.replace(PLAY_URL);
+      }
+      // En iPhone, primero la app web (criterio 4); en Android sobran los pasos de Safari.
+      // En una computadora se ven las dos opciones.
+      if (esIphone) {
+        var android = document.getElementById('android');
+        android.parentNode.appendChild(android);
+      } else if (esAndroid) {
+        document.getElementById('iphone').hidden = true;
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -18,6 +18,7 @@ import {
   type EstadoCreditos,
   type Movimiento,
 } from '../utils/creditos';
+import { enlaceSoporteRecarga } from '../utils/cupo';
 
 const SIN_CONEXION = 'Sin conexión con el servidor. Desliza hacia abajo para reintentar.';
 
@@ -55,6 +56,13 @@ export const CreditosConductorScreen: React.FC = () => {
     await cargar();
     setRefrescando(false);
   }, [cargar]);
+
+  // Enmienda 1 del 020 (E2): chat de soporte con el texto escrito; sin montos, QR ni cuentas.
+  const escribirPorWhatsApp = useCallback(() => {
+    void Linking.openURL(enlaceSoporteRecarga()).catch(() => {
+      setError('No se pudo abrir WhatsApp. Escríbenos al 098 371 9418.');
+    });
+  }, []);
 
   const escribirASoporte = useCallback(() => {
     const asunto = encodeURIComponent('Recarga de créditos CruciDrive');
@@ -108,7 +116,14 @@ export const CreditosConductorScreen: React.FC = () => {
             <Text style={styles.subtitulo}>Cómo recargar</Text>
             <Text style={styles.texto}>{COMO_RECARGAR}</Text>
             <GlassButton
-              label="Escribir a soporte"
+              label="Escribir por WhatsApp"
+              onPress={escribirPorWhatsApp}
+              variant="primary"
+              size="lg"
+              leftIcon={<Ionicons name="logo-whatsapp" size={20} color={COLORS.white} />}
+            />
+            <GlassButton
+              label="Escribir por correo"
               onPress={escribirASoporte}
               variant="secondary"
               size="lg"
@@ -192,6 +207,7 @@ const styles = StyleSheet.create({
   regla: { fontSize: FONTS.sizes.base, fontFamily: FONTS.body, color: COLORS.glassTextDark },
   recargar: {
     marginTop: SPACING.lg,
+    gap: SPACING.sm,
     padding: SPACING.md,
     borderRadius: SHAPES.borderRadiusMd,
     borderWidth: SHAPES.glassBorderWidth,

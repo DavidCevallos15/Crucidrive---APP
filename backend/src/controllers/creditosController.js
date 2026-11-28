@@ -19,7 +19,8 @@ const {
 const MAX_MOVIMIENTOS = 50;
 const MONTO_PARAMETRO_MAX = 999.99;
 const CAMPOS_MOVIMIENTO = 'id, tipo, monto, canal, comprobante, motivo, viaje_id, creado_en';
-const CAMPOS_PARAMETROS = 'cobro_activo, comision_viaje, comision_encomienda, bono_bienvenida, recarga_min, recarga_max, actualizado_en';
+const CAMPOS_PARAMETROS = 'cobro_activo, comision_viaje, comision_encomienda, bono_bienvenida, recarga_min, recarga_max, actualizado_en, '
+  + 'umbral_aviso, avisos_desde, avisos_hasta, recordatorio_hora, demanda_cada_min, demanda_max_dia';
 
 /** @param {unknown} v */
 const aNumero = (v) => (v == null ? 0 : Number(v));
@@ -98,7 +99,13 @@ const verParametros = asyncHandler(async (/** @type {Req} */ req, /** @type {Res
   return successResponse(res, data);
 });
 
-const CAMPOS_MONTO = ['comision_viaje', 'comision_encomienda', 'bono_bienvenida', 'recarga_min', 'recarga_max'];
+const CAMPOS_MONTO = ['comision_viaje', 'comision_encomienda', 'bono_bienvenida', 'recarga_min', 'recarga_max', 'umbral_aviso'];
+/** Parámetros enteros de los avisos (022), con los mismos rangos que los CHECK de la 0022. */
+/** @type {Record<string, [number, number]>} */
+const CAMPOS_ENTEROS = {
+  avisos_desde: [0, 23], avisos_hasta: [1, 24], recordatorio_hora: [0, 23],
+  demanda_cada_min: [5, 1440], demanda_max_dia: [0, 24],
+};
 
 /**
  * PATCH /api/admin/creditos/parametros. Solo los campos enviados; la BD vuelve a validar
@@ -121,11 +128,19 @@ const cambiarParametros = asyncHandler(async (/** @type {Req} */ req, /** @type 
     }
     cambios[campo] = v;
   }
+  for (const [campo, [min, max]] of Object.entries(CAMPOS_ENTEROS)) {
+    if (!(campo in body)) continue;
+    const v = body[campo];
+    if (!Number.isInteger(v) || v < min || v > max) {
+      return errorResponse(res, 400, `"${campo}" debe ser un número entero entre ${min} y ${max}.`);
+    }
+    cambios[campo] = v;
+  }
   if (Object.keys(cambios).length === 0) return errorResponse(res, 400, 'No enviaste ningún cambio.');
 
   const { data, error } = await req.supabase.from('parametros_cobro')
     .update(cambios).eq('id', true).select(CAMPOS_PARAMETROS).maybeSingle();
-  if (error) return errorResponse(res, 400, 'No se pudo guardar los parámetros (revisa que el mínimo de recarga no supere el máximo).', error.message);
+  if (error) return errorResponse(res, 400, 'No se pudo guardar los parámetros (revisa que el mínimo de recarga no supere el máximo y que el horario de avisos empiece antes de terminar).', error.message);
   if (!data) return errorResponse(res, 403, 'No tienes permiso para cambiar los parámetros.');
   return successResponse(res, data, data.cobro_activo ? 'Parámetros guardados. El cobro está activo.' : 'Parámetros guardados. El cobro está apagado.');
 });

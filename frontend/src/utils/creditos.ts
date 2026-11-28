@@ -35,6 +35,13 @@ export interface ParametrosCobro {
   bono_bienvenida: number;
   recarga_min: number;
   recarga_max: number;
+  // Avisos al conductor (022). Opcionales: un backend anterior no los devuelve.
+  umbral_aviso?: number;
+  avisos_desde?: number;
+  avisos_hasta?: number;
+  recordatorio_hora?: number;
+  demanda_cada_min?: number;
+  demanda_max_dia?: number;
 }
 
 export interface FilaResumen {
@@ -66,12 +73,12 @@ export const CANALES_CON_COMPROBANTE: CanalRecarga[] = ['deuna', 'transferencia'
 export const SOPORTE_CORREO = 'soporte@tricimoto.app';
 
 /**
- * Cómo recargar. Sin enlaces de pago, QR ni datos bancarios dentro de la app (020, criterio 7):
- * los datos de pago se dan por soporte o en persona.
+ * Cómo recargar. Sin enlaces de pago, QR ni datos bancarios dentro de la app (020, criterio 7;
+ * D-22): los datos de pago se dan dentro del chat de soporte (enmienda 1 del 020, E1 y E2).
  */
 export const COMO_RECARGAR =
-  `Para recargar, escribe a ${SOPORTE_CORREO} o habla con la administración de CruciDrive. ` +
-  'Cuando confirmemos tu pago, el saldo aparece aquí.';
+  `Para recargar, escríbenos por WhatsApp o a ${SOPORTE_CORREO}. Te decimos cómo pagar y, ` +
+  'cuando confirmemos tu pago, el saldo aparece aquí.';
 
 const COMPROBANTE_RE = /^[A-Za-z0-9-]{3,40}$/;
 const MOTIVO_MAX = 200;

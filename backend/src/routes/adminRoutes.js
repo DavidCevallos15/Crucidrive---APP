@@ -8,6 +8,7 @@ const { listarLugares, crearLugar, actualizarLugar } = require('../controllers/l
 const {
   verParametros, cambiarParametros, acreditar, creditosDeConductor, resumen,
 } = require('../controllers/creditosController');
+const { listarCupo } = require('../controllers/cupoController');
 const { crearLimitesPorUsuario } = require('../middlewares/limitePorUsuario');
 const authMiddleware = require('../middlewares/authMiddleware');
 const roleMiddleware = require('../middlewares/roleMiddleware');
@@ -18,6 +19,8 @@ router.use(authMiddleware, roleMiddleware(['admin']));
 const limite = crearLimitesPorUsuario();
 
 router.get('/conductores', listarConductores);
+// Antes de '/conductores/:id': si no, «cupo» se tomaría como id (022, criterio 1).
+router.get('/conductores/cupo', listarCupo);
 router.get('/conductores/:id', verConductor);
 router.post('/conductores/:id/aprobar', aprobarConductor);
 router.post('/conductores/:id/rechazar', rechazarConductor);

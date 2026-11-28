@@ -5,6 +5,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassButton } from '../components/GlassButton';
 import { PressableScale } from '../components/PressableScale';
+import { SegmentedControl } from '../components/SegmentedControl';
+import { CupoConductores } from '../components/CupoConductores';
 import { useSupabaseAuth } from '../hooks/useSupabaseAuth';
 import { authFetch } from '../utils/authFetch';
 import { API_CONFIG } from '../constants/config';
@@ -18,6 +20,12 @@ export interface SolicitudConductor {
   placa: string | null;
   perfiles: { nombre: string; telefono: string } | null;
 }
+
+type Vista = 'revisar' | 'cupo';
+const VISTAS: { value: Vista; label: string }[] = [
+  { value: 'revisar', label: 'Por revisar' },
+  { value: 'cupo', label: 'Cupo' },
+];
 
 const formatearFecha = (iso: string): string =>
   new Date(iso).toLocaleDateString('es-EC', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -34,6 +42,8 @@ export const AdminDriversScreen: React.FC = () => {
   const [solicitudes, setSolicitudes] = useState<SolicitudConductor[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refrescando, setRefrescando] = useState(false);
+  // 022: el seguimiento de cupo vive junto a las solicitudes por revisar.
+  const [vista, setVista] = useState<Vista>('revisar');
 
   const cargar = useCallback(async () => {
     setError(null);
@@ -64,7 +74,7 @@ export const AdminDriversScreen: React.FC = () => {
       <View style={[styles.cabecera, { paddingTop: insets.top + SPACING.md }]}>
         <View style={styles.cabeceraTexto}>
           <Text style={styles.titulo} accessibilityRole="header">
-            Conductores por revisar
+            {vista === 'cupo' ? 'Cupo de los conductores' : 'Conductores por revisar'}
           </Text>
           <Text style={styles.subtitulo}>{profile ? `Administrador: ${profile.nombre}` : 'Administrador'}</Text>
         </View>
@@ -90,9 +100,12 @@ export const AdminDriversScreen: React.FC = () => {
         <GlassButton label={isSigningOut ? 'Cerrando sesión…' : 'Cerrar sesión'} onPress={signOut} loading={isSigningOut} variant="ghost" size="sm" style={styles.botonSalir} />
         </View>
         {authError && <Text style={styles.error} accessibilityRole="alert">{authError}</Text>}
+        <SegmentedControl label="Vista de conductores" opciones={VISTAS} value={vista} onChange={setVista} />
       </View>
 
-      {solicitudes === null && !error ? (
+      {vista === 'cupo' ? (
+        <CupoConductores bottomInset={insets.bottom} />
+      ) : solicitudes === null && !error ? (
         <View style={styles.centro}>
           <ActivityIndicator color={COLORS.primary} size="large" />
         </View>

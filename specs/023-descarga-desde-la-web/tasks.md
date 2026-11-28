@@ -1,0 +1,5 @@
+# 023 · Tareas
+
+- [x] **T1 · `/descargar` con «Próximamente», app web y redirección a Play en Android (criterios 1, 2 y 4).** *Prueba:* `frontend/tests/descarga023.test.ts`; revisado con Playwright en Pixel 5, iPhone 13 y escritorio, también con `PLAY_URL` puesto (Android redirige; iPhone y escritorio ven el botón).
+- [x] **T2 · Portada con «Descargar la app» y «Usar en el navegador», sin tocar la vuelta del correo ni la CSP (criterios 3, 5 y 6).** *Prueba:* `descarga023.test.ts`.
+- [ ] **T3 · Al publicar en Play:** `PLAY_URL`, distintivo oficial de Google Play y quitar `noindex`.

@@ -22,6 +22,7 @@ import { DeleteAccountPanel } from '../components/DeleteAccountPanel';
 import { TEXTO_INSTALAR, leerEntorno, pasosInstalar } from '../utils/instalarIphone';
 import { requestOpenWebPreferencesModal } from '../utils/preferenciasWeb';
 import { TutorialModal } from '../components/TutorialModal';
+import { PreferenciaAvisosDemanda } from '../components/PreferenciaAvisosDemanda';
 import { TUTORIALES, type TutorialId } from '../utils/tutoriales';
 
 export type SettingsPage = 'configuracion' | 'cuenta' | 'privacidad' | 'seguridad' | 'ayuda' | 'acerca';
@@ -107,6 +108,7 @@ export default function SettingsScreen({ page }: { page: SettingsPage }) {
         <Text style={styles.group}>Permisos del dispositivo</Text>
         {row('Ubicación', location, 'location-outline', () => void requestLocation())}
         {row('Notificaciones', notifications, 'notifications-outline', () => void requestNotifications())}
+        {profile?.rol === 'conductor' && Platform.OS !== 'web' && <PreferenciaAvisosDemanda />}
         <Text style={styles.explanation}>Estos estados vienen del dispositivo. Puedes cambiarlos desde sus ajustes. No solicitamos cámara ni galería hasta que las necesitas para verificar tu perfil de conductor.</Text>
         <Text style={styles.group}>Información y asistencia</Text>
         {row('Seguridad', 'Cuenta, conductor y emergencias', 'shield-checkmark-outline', () => go('seguridad'))}

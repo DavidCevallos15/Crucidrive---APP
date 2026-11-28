@@ -15,6 +15,8 @@ import { leerDatosAviso, mostrarEnPrimerPlano, type EstadoConsola } from '../uti
 /** Mismos nombres que `channelId` en `backend/src/avisos/mensajes.js`. */
 export const CANAL_OFERTAS = 'ofertas';
 export const CANAL_VIAJE = 'viaje';
+/** Saldo de créditos y pedidos sin conductor (022). Se crea aquí, sin tocar código nativo. */
+export const CANAL_CUENTA = 'cuenta';
 
 /**
  * Crea los canales de Android. Debe ir antes de pedir el token: desde Android 13 el
@@ -33,6 +35,12 @@ export const configurarCanales = async (): Promise<void> => {
   await Notifications.setNotificationChannelAsync(CANAL_VIAJE, {
     name: 'Estado de tu viaje',
     description: 'Cuando un conductor acepta tu viaje o no hay conductores.',
+    importance: Notifications.AndroidImportance.HIGH,
+    sound: 'default',
+  });
+  await Notifications.setNotificationChannelAsync(CANAL_CUENTA, {
+    name: 'Créditos y pedidos cerca',
+    description: 'Cuando te quedan pocos créditos o hay pasajeros sin conductor.',
     importance: Notifications.AndroidImportance.HIGH,
     sound: 'default',
   });

@@ -84,7 +84,7 @@ Salen de revisar el handbook público de inDrive (github.com/inDriver/handbook, 
   - Si el pasajero cancela antes de iniciar, la comisión se devuelve; si cancela el conductor, no.
   - **Sin compras dentro de la tienda (Google Play Billing ni Apple):** la tienda retiene una parte de cada recarga. Las recargas se pagan por DeUna, transferencia, depósito o efectivo, y las acredita el administrador con el comprobante. La app no muestra enlaces ni datos de pago.
   - El cobro empieza apagado y lo activa el administrador.
-  - Se especifica en `020-pagos-y-comisiones`.
+  - Se especifica en `020-pagos-y-comisiones`. **Enmienda 1 (28 nov 2026):** «Mis créditos» puede abrir el chat de WhatsApp de soporte para pedir una recarga; es contacto, no enlace de pago, y los datos de pago solo se dan dentro de ese chat.
 
 ## Decisiones abiertas
 - D-07: aliado institucional (cooperativa de tricimotos o GAD de Crucita). Pendiente del paso 0.
