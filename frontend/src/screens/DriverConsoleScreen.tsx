@@ -44,6 +44,8 @@ import { useMapRegion } from '../hooks/useMapRegion';
 import { useConsolaConductor } from '../hooks/useConsolaConductor';
 import { useSeguimientoFondo } from '../hooks/useSeguimientoFondo';
 import { PermisoUbicacionScreen } from './PermisoUbicacionScreen';
+import { TutorialModal } from '../components/TutorialModal';
+import { useTutorialPrimeraVez } from '../hooks/useTutorial';
 import { ConsentimientoVigenteScreen } from './ConsentimientoVigenteScreen';
 import { useFueraDelDespacho } from '../hooks/useFueraDelDespacho';
 import { canalUbicacion } from '../servicios/ubicacion';
@@ -103,6 +105,7 @@ export const DriverConsoleScreen: React.FC = () => {
   const viajeActivo = useViajeConductor(socket, estado, alCerrarViaje);
   const { viaje } = viajeActivo;
   const [eligiendoMotivo, setEligiendoMotivo] = useState(false);
+  const tutorialConductor = useTutorialPrimeraVez('conductor', true);
   const resenas = useResenasConductor();
   // La tarjeta ocupa lo que queda entre la cabecera y la barra de pestañas.
   const [bordeCabecera, setBordeCabecera] = useState(insets.top + 160);
@@ -380,6 +383,9 @@ export const DriverConsoleScreen: React.FC = () => {
           />
         </View>
       )}
+      {/* Conductor nuevo que no pasó por la verificación en este teléfono (021, criterio 17) */}
+      <TutorialModal tutorial={tutorialConductor.tutorial} onCerrar={tutorialConductor.cerrar} />
+
       <MotivoCancelacion
         visible={eligiendoMotivo}
         motivos={motivosPara('conductor')}
