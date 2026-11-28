@@ -1,0 +1,15 @@
+# Actualización por aire al canal preview (D-17, 008-piloto/actualizaciones-por-aire.md).
+# Sin «on:»: solo corre a mano (expo.dev → Workflows, `npx eas-cli workflow:run update-preview.yml`
+# o el MCP de Expo). Usa las credenciales del proyecto en EAS: no hace falta la sesión local.
+# Solo cambios de JavaScript e imágenes; si se toca código nativo, APK nuevo (tabla del paso 4).
+name: Actualización por aire (preview)
+
+jobs:
+  publicar:
+    name: EAS Update al canal preview
+    type: update
+    environment: preview
+    params:
+      channel: preview
+      platform: android
+      message: Publicado desde el flujo manual de EAS

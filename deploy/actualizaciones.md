@@ -22,6 +22,9 @@ npx eas-cli update --channel preview --environment preview --message "Qué cambi
 - `--environment preview`: toma las variables `EXPO_PUBLIC_*` del entorno `preview` de EAS y las incrusta en la actualización.
 - Antes de publicar, corre `npm test` y `npx tsc --noEmit`: una actualización rota llega a todos los testers.
 
+### Sin tu sesión de EAS (desde otro equipo o desde Claude)
+`frontend/.eas/workflows/update-preview.yml` hace lo mismo en los servidores de EAS, con las variables del entorno `preview`. Se lanza a mano desde expo.dev (Workflows) o con `npx eas-cli workflow:run update-preview.yml`. No corre solo con cada push.
+
 ## 3. Comprobar que llegó
 1. Cierra la app del todo (deslízala fuera de las recientes) y ábrela con datos o Wi-Fi.
 2. Si la descarga tardó más de 3 s, ciérrala y ábrela otra vez.
