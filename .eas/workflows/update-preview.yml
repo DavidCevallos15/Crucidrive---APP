@@ -11,6 +11,10 @@ jobs:
     environment: preview
     steps:
       - uses: eas/checkout
+      # La imagen trae Node 18; Expo SDK 57 y Metro piden Node 20.19 o más (CI usa 22).
+      - uses: eas/install_node
+        with:
+          node_version: 22.13.0
       - name: Instalar dependencias
         working_directory: ./frontend
         run: npm ci
