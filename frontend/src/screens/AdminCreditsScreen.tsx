@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassButton } from '../components/GlassButton';
 import { GlassInput } from '../components/GlassInput';
 import { PressableScale } from '../components/PressableScale';
+import { ParametrosAvisosAdmin } from '../components/ParametrosAvisosAdmin';
 import { authFetch } from '../utils/authFetch';
 import { API_CONFIG } from '../constants/config';
 import { COLORS, FONTS, SHAPES, SPACING } from '../constants/theme';
@@ -177,6 +178,10 @@ export const AdminCreditsScreen: React.FC = () => {
             ))}
             <GlassButton label="Guardar montos" onPress={guardarMontos} variant="primary" size="lg" loading={guardando} />
           </View>
+
+          {parametros.umbral_aviso !== undefined && (
+            <ParametrosAvisosAdmin parametros={parametros} guardando={guardando} guardar={guardar} />
+          )}
 
           <Text style={styles.subtitulo}>Resumen por mes</Text>
           {resumen.length === 0 && <Text style={styles.texto}>Todavía no hay movimientos este año.</Text>}

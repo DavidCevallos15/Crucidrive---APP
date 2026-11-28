@@ -20,6 +20,7 @@ import {
   type Movimiento,
   type TipoAcreditacion,
 } from '../utils/creditos';
+import { MONTOS_RAPIDOS, montoRapidoTexto } from '../utils/cupo';
 
 const TIPOS: { value: TipoAcreditacion; label: string }[] = [
   { value: 'recarga', label: 'Recarga' },
@@ -126,6 +127,27 @@ export const CreditosConductorAdmin: React.FC<{ conductorId: string }> = ({ cond
         </>
       )}
 
+      {form.tipo === 'recarga' && (
+        <View style={styles.rapidas} accessibilityRole="radiogroup" accessibilityLabel="Recarga rápida">
+          {MONTOS_RAPIDOS.map((m) => {
+            const texto = montoRapidoTexto(m);
+            const activo = form.monto === texto;
+            return (
+              <PressableScale
+                key={m}
+                onPress={() => cambiar('monto', texto)}
+                accessibilityRole="radio"
+                accessibilityLabel={`Recarga de ${m} dólares`}
+                accessibilityState={{ checked: activo }}
+                style={[styles.canal, styles.rapida, activo && styles.canalActivo]}
+              >
+                <Text style={[styles.canalTexto, activo && styles.canalTextoActivo]}>${m}</Text>
+              </PressableScale>
+            );
+          })}
+        </View>
+      )}
+
       <GlassInput
         label={form.tipo === 'recarga' ? 'Monto recibido (USD)' : 'Monto del ajuste (USD, negativo para descontar)'}
         placeholder={form.tipo === 'recarga' ? '5,00' : '-0,20'}
@@ -196,6 +218,8 @@ const styles = StyleSheet.create({
   saldo: { fontSize: FONTS.sizes.xl, fontFamily: FONTS.heading, fontWeight: FONTS.weights.bold, color: COLORS.success, marginVertical: SPACING.sm },
   etiqueta: { color: COLORS.ink, fontFamily: FONTS.body, fontSize: FONTS.sizes.sm, marginBottom: SPACING.xs },
   canales: { gap: SPACING.sm, paddingBottom: SPACING.md },
+  rapidas: { flexDirection: 'row', gap: SPACING.sm, marginBottom: SPACING.md },
+  rapida: { flex: 1, alignItems: 'center' },
   canal: { minHeight: 48, justifyContent: 'center', paddingHorizontal: SPACING.md, borderRadius: SHAPES.borderRadiusSm, backgroundColor: COLORS.glassBgDark },
   canalActivo: { backgroundColor: COLORS.wineSoft },
   canalTexto: { color: COLORS.glassTextMutedDark, fontFamily: FONTS.body, fontSize: FONTS.sizes.sm },
