@@ -23,6 +23,7 @@
     p { margin: 0 0 14px; font-size: 16px; line-height: 1.5; color: var(--suave); }
     a.boton { display: block; text-align: center; margin-top: 20px; padding: 16px; border-radius: 14px; background: var(--vino);
       color: #fff; font-weight: 700; font-size: 17px; text-decoration: none; min-height: 52px; }
+    a.boton.secundario { background: #fff; color: var(--vino); border: 2px solid var(--vino); }
     a.boton:focus-visible { outline: 3px solid var(--texto); outline-offset: 3px; }
     footer { padding: 14px 24px; border-top: 1px solid var(--borde); font-size: 13px; color: var(--suave); }
     footer nav { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 8px; }
@@ -52,7 +53,10 @@
     <section id="inicio">
       <div class="icono info" aria-hidden="true">🛺</div>
       <h1>Tricimotos en Crucita</h1>
-      <p>CruciDrive conecta a pasajeros y conductores de tricimoto en Crucita, Manabí. Está en pruebas y pronto estará disponible.</p>
+      <p>CruciDrive conecta a pasajeros y conductores de tricimoto en Crucita, Manabí. Está en pruebas y pronto estará en Google Play.</p>
+      <!-- 023: la descarga vive en /descargar (Google Play en Android, app web en iPhone). -->
+      <a class="boton" href="/descargar">Descargar la app</a>
+      <a class="boton secundario" href="https://app.tricimoto.app">Usar en el navegador</a>
     </section>
 
     <footer>

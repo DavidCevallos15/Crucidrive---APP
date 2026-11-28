@@ -2,6 +2,17 @@
 
 ## HISTORIAL DE LOGS:
 
+## [1.97.0] - 2026-11-28 (Hora Local)
+
+### feat(022, 023, 020): cupo y avisos al conductor, descarga desde la web y WhatsApp de soporte
+- **Pedido:** David, 28 nov 2026. Specs `022-cupo-y-avisos-conductor`, `023-descarga-desde-la-web` y `020-pagos-y-comisiones/enmienda-1.md`, aprobadas el mismo día.
+- **BD (0022):** parámetros de avisos en `parametros_cobro`, `perfiles.avisos_demanda`, registro `avisos_conductor` y funciones `tomar_avisos_saldo`, `tomar_avisos_demanda` (solo clave de servicio) y `cupo_conductores` (solo admin). Solo agrega.
+- **API:** `GET /api/admin/conductores/cupo`, `GET/PATCH /api/conductores/preferencias`, 6 parámetros nuevos en `PATCH /api/admin/creditos/parametros`. Avisos «casi sin cupo», «sin cupo» y de demanda por Expo (canal `cuenta`); revisión cada 15 min (`AVISOS_CUPO_CADA_MIN`). Un aviso que falla al instante ya no puede detener el despacho.
+- **App:** panel «Por revisar | Cupo» con filtros y «Recordar por WhatsApp»; recarga rápida $3/$5/$10; sección «Avisos al conductor» en Cobro; «Avisos de pedidos cerca» en Configuración del conductor; «Escribir por WhatsApp» en «Mis créditos» (sin datos de pago, D-22).
+- **Web:** `tricimoto.app/descargar` («Próximamente en Google Play» y app web; `PLAY_URL` para activar Play) y botones en la portada.
+- **Pruebas:** `rls_010.sql` (37), `backend/tests/cupo022.test.js`, `despachador.test.js` (+4), `frontend/tests/cupo022.test.ts` (25) y `descarga023.test.ts` (8). Backend 540/540, frontend 644/644, `typecheck`, `tsc --noEmit` y `npm audit` del backend limpios.
+- **Despliegue:** 0022 → backend en la VM → EAS Update (solo JavaScript: no hace falta APK nuevo).
+
 ## [1.96.0] - 2026-11-28 (Hora Local)
 
 ### feat(021): hoja del mapa plegable, «Mi ubicación», presentación a pedido y tutoriales
