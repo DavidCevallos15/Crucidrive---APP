@@ -79,6 +79,45 @@ const crearAvisos = ({ obtenerDb, cliente = crearClienteExpo(), activos = proces
     sinConductor(pasajeroId, viajeId) {
       return enviarA(pasajeroId, (tokens) => mensajes.avisoSinConductor(viajeId, tokens));
     },
+    /**
+     * Avisos de cupo (022, criterios 4, 5, 7 y 10). La BD decide a quién y lo registra en la misma
+     * operación (tomar_avisos_saldo); aquí solo se envía. Sin conductorId revisa a todos (tarea
+     * periódica). Nunca lanza.
+     * @param {string} [conductorId]
+     */
+    async saldo(conductorId) {
+      if (!activos) return;
+      try {
+        const db = obtenerDb();
+        const { data, error } = await db.rpc('tomar_avisos_saldo', conductorId ? { p_conductor: conductorId } : {});
+        if (error) throw new Error(`tomar_avisos_saldo: ${error.message}`);
+        if (!data?.length) return;
+        const { data: p } = await db.from('parametros_cobro').select('comision_viaje').maybeSingle();
+        const comisionViaje = Number(p?.comision_viaje ?? 0);
+        await Promise.all(data.map((/** @type {any} */ fila) => enviarA(fila.conductor_id, (tokens) => mensajes.avisoCupo({
+          tipo: fila.tipo, saldo: Number(fila.saldo), pedidosPerdidos: Number(fila.pedidos_perdidos ?? 0), comisionViaje,
+        }, tokens))));
+      } catch (err) {
+        console.error(`[Avisos] Cupo: ${/** @type {Error} */ (err).message}`);
+      }
+    },
+    /**
+     * Un pedido se cerró sin conductor porque no había ninguno disponible (022, criterio 6). La BD
+     * elige a los desconectados con cupo, dentro del horario y los topes (tomar_avisos_demanda).
+     * @param {string | null} [sectorId]
+     */
+    async demanda(sectorId) {
+      if (!activos) return;
+      try {
+        const { data, error } = await obtenerDb().rpc('tomar_avisos_demanda');
+        if (error) throw new Error(`tomar_avisos_demanda: ${error.message}`);
+        if (!data?.length) return;
+        const nombre = sectorId ? (await cargarSectores()).get(sectorId) : null;
+        await Promise.all(data.map((/** @type {any} */ fila) => enviarA(fila.conductor_id, (tokens) => mensajes.avisoDemanda(nombre, tokens))));
+      } catch (err) {
+        console.error(`[Avisos] Demanda: ${/** @type {Error} */ (err).message}`);
+      }
+    },
     /** Cambios del viaje en curso a la otra parte (005, plan P7). */
     estadoViaje(userId, datos) {
       return enviarA(userId, (tokens) => mensajes.avisoEstadoViaje(datos, tokens));

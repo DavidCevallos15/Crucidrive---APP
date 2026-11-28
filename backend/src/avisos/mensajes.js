@@ -101,4 +101,59 @@ const avisoEstadoViaje = ({ viajeId, cambio, encomienda = false }, tokens) => {
   }));
 };
 
-module.exports = { avisoOferta, avisoRetirada, avisoAceptado, avisoSinConductor, avisoEstadoViaje, TEXTOS_VIAJE, textoPunto };
+/**
+ * Avisos de cupo y de demanda al conductor (022, criterios 4 a 6 y 9). Sin datos del pasajero:
+ * el de demanda solo nombra el sector. Canal `cuenta`: si la app aún no lo creó, Android usa
+ * el canal por defecto y el aviso igual se ve.
+ */
+const CANAL_CUENTA = 'cuenta';
+
+/** @param {number} saldo @param {number} comisionViaje */
+const viajesQueAlcanzan = (saldo, comisionViaje) => (comisionViaje > 0 ? Math.floor((saldo + 1e-9) / comisionViaje) : null);
+
+/**
+ * @param {{ tipo: 'casi_sin_cupo' | 'sin_cupo', saldo: number, pedidosPerdidos?: number, comisionViaje: number }} datos
+ * @param {string[]} tokens
+ */
+const avisoCupo = ({ tipo, saldo, pedidosPerdidos = 0, comisionViaje }, tokens) => {
+  let title;
+  let body;
+  if (tipo === 'casi_sin_cupo') {
+    const viajes = viajesQueAlcanzan(saldo, comisionViaje);
+    title = 'Te quedan pocos créditos';
+    body = `Tienes ${dinero(saldo)}${viajes ? ` (unos ${viajes} ${viajes === 1 ? 'viaje' : 'viajes'})` : ''}. Recarga para no dejar de recibir pedidos.`;
+  } else {
+    title = 'Te quedaste sin créditos';
+    body = pedidosPerdidos > 0
+      ? `Hoy hubo ${pedidosPerdidos} ${pedidosPerdidos === 1 ? 'pedido' : 'pedidos'} sin conductor en Crucita. Recarga desde $1 para volver a recibir ofertas.`
+      : 'No recibes pedidos hasta recargar. Recarga desde $1 y vuelves a recibir ofertas.';
+  }
+  return tokens.map((to) => ({
+    to,
+    title,
+    body,
+    data: { tipo: 'cupo' },
+    priority: 'high',
+    channelId: CANAL_CUENTA,
+    sound: 'default',
+    ttl: 6 * 3600,
+  }));
+};
+
+/**
+ * Un pedido se quedó sin conductor porque nadie estaba conectado (criterio 6).
+ * @param {string | null | undefined} sector nombre del sector del pedido
+ * @param {string[]} tokens
+ */
+const avisoDemanda = (sector, tokens) => tokens.map((to) => ({
+  to,
+  title: 'Hay pasajeros buscando tricimoto',
+  body: `${sector ? `Alguien pidió en ${sector} y` : 'Alguien pidió en Crucita y'} no había conductores conectados. Conéctate para recibir los próximos pedidos.`,
+  data: { tipo: 'demanda' },
+  priority: 'high',
+  channelId: CANAL_CUENTA,
+  sound: 'default',
+  ttl: 900,
+}));
+
+module.exports = { avisoCupo, avisoDemanda, CANAL_CUENTA, avisoOferta, avisoRetirada, avisoAceptado, avisoSinConductor, avisoEstadoViaje, TEXTOS_VIAJE, textoPunto };

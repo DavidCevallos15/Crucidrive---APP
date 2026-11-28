@@ -7,6 +7,7 @@ const authMiddleware = require('../middlewares/authMiddleware');
 const { misResenas } = require('../controllers/viajeEnCursoController');
 const roleMiddleware = require('../middlewares/roleMiddleware');
 const { misCreditos } = require('../controllers/creditosController');
+const { verPreferencias, cambiarPreferencias } = require('../controllers/cupoController');
 
 // Solo conductores: enviar o corregir su solicitud de verificación y ver su estado.
 router.post('/verificacion', authMiddleware, roleMiddleware(['conductor']), enviarVerificacion);
@@ -20,6 +21,10 @@ router.get('/resenas', authMiddleware, roleMiddleware(['conductor']), misResenas
 
 // Saldo, reglas y movimientos de créditos propios (020, criterio 7).
 router.get('/creditos', authMiddleware, roleMiddleware(['conductor']), misCreditos);
+
+// Avisos de pedidos sin conductor encendidos o apagados (022, criterio 8).
+router.get('/preferencias', authMiddleware, roleMiddleware(['conductor']), verPreferencias);
+router.patch('/preferencias', authMiddleware, roleMiddleware(['conductor']), cambiarPreferencias);
 
 // Respaldo REST de update_location (paso 004, plan P11). Límite por conductor, no por IP:
 // detrás del CGNAT de las operadoras muchos conductores comparten IP. La app envía como mucho

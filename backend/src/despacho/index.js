@@ -11,6 +11,13 @@ const { crearAvisos } = require('../avisos');
 
 let despachador = null;
 let barrido = null;
+let revisionCupo = null;
+
+/** Cada cuánto se revisan los avisos de cupo pendientes (022): recordatorios y los que esperaban el horario. */
+const minutosRevisionCupo = () => {
+  const n = Number(process.env.AVISOS_CUPO_CADA_MIN);
+  return Number.isInteger(n) && n >= 1 && n <= 180 ? n : 15;
+};
 
 /**
  * @param {import('socket.io').Server} io
@@ -24,15 +31,19 @@ const iniciarDespacho = async (io, config = leerConfigDespacho()) => {
   await despachador.recuperar();
   barrido = setInterval(() => despachador.barrer(), config.barridoSeg * 1000);
   barrido.unref?.();
+  // La BD decide a quién avisar y lo registra, así que repetir la revisión nunca duplica avisos.
+  revisionCupo = setInterval(() => avisos.saldo(), minutosRevisionCupo() * 60 * 1000);
+  revisionCupo.unref?.();
   return despachador;
 };
 
 const detenerDespacho = () => {
   clearInterval(barrido);
+  clearInterval(revisionCupo);
   despachador?.detener();
   despachador = null;
 };
 
 const obtenerDespachador = () => despachador;
 
-module.exports = { iniciarDespacho, detenerDespacho, obtenerDespachador };
+module.exports = { iniciarDespacho, detenerDespacho, obtenerDespachador, minutosRevisionCupo };

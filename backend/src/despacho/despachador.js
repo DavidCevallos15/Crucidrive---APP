@@ -30,7 +30,13 @@ const crearDespachador = ({ obtenerDb, io, conexiones, config, ahora = Date.now,
   const emitir = (userId, evento, datos) => io.to(salaUsuario(userId)).emit(evento, datos);
   /** Aviso con la app cerrada, sin esperar el resultado (criterio 12 del 004). */
   const avisar = (accion, ...args) => {
-    if (avisos) Promise.resolve(avisos[accion](...args)).catch(() => {});
+    if (!avisos || typeof avisos[accion] !== 'function') return;
+    // Un aviso nunca detiene el despacho, ni si falla al instante.
+    try {
+      Promise.resolve(avisos[accion](...args)).catch(() => {});
+    } catch {
+      /* criterio 12 del 004 */
+    }
   };
   const limite = (viaje) => new Date(viaje.creado_en).getTime() + config.maxSeg * 1000;
 
@@ -160,7 +166,11 @@ const crearDespachador = ({ obtenerDb, io, conexiones, config, ahora = Date.now,
           }
         }
         // Nadie a quien ofrecer: sin candidatos o ya se ofreció a todos.
-        if (estado.enviadas === 0) return cerrarSinConductor(viajeId);
+        if (estado.enviadas === 0) {
+          // No había ningún conductor disponible: se avisa a los desconectados (022, criterio 6).
+          avisar('demanda', estado.viaje.sector_origen_id ?? null);
+          return cerrarSinConductor(viajeId);
+        }
       }
       estado.fase = 'abierta';
     }
@@ -259,6 +269,8 @@ const crearDespachador = ({ obtenerDb, io, conexiones, config, ahora = Date.now,
       }
       emitir(viaje.pasajero_id, 'viaje_aceptado', { viajeId: viaje.id, ...datosConductor });
       avisar('aceptado', viaje.pasajero_id, viaje.id, datosConductor?.conductor);
+      // La comisión ya se descontó al aceptar: si bajó del umbral o del mínimo, se avisa (022).
+      if (viaje.conductor_id) avisar('saldo', viaje.conductor_id);
       await liberarOtras(viaje.conductor_id);
     },
 
