@@ -2,6 +2,15 @@
 
 ## HISTORIAL DE LOGS:
 
+## [1.98.0] - 2026-11-30 (Hora Local)
+
+### feat(021): la hoja del mapa sigue al dedo y punto azul en vivo (Enmienda 1)
+- **Pedido:** David, con el video del 30 nov 2026 (`app.tricimoto.app`, sin sesión, fuera de Crucita). Spec en `specs/021-hoja-presentacion-y-tutoriales/spec.md`, Enmienda 1.
+- **Hoja:** al arrastrar el asa, la cabecera o la fila plegada, la hoja se mueve con el dedo o el mouse (alto animado con Reanimated). Al soltar termina de plegarse o abrirse en 260 ms, o vuelve si el gesto fue corto. «Reducir movimiento» quita la animación al soltar. En la web, soltar un arrastre ya no cuenta como toque.
+- **Punto en vivo:** el mapa del pasajero muestra tu posición con permiso, también fuera de Crucita (antes se ocultaba). En la web, punto azul con borde blanco, halo que late y círculo de precisión (`OverlayView` + `Circle`); en Android lo dibuja Google con `showsUserLocation`. No se envía ni guarda nada nuevo.
+- **Pruebas:** `frontend/tests/hojaPresentacion021.test.ts` (+8). Frontend 652/652, `tsc --noEmit` sin errores. Hoja probada con Playwright a 390 × 844; punto probado en un arnés con Google Maps.
+- **Despliegue:** solo JavaScript: EAS Update y Vercel. No hace falta APK nuevo.
+
 ## [1.97.0] - 2026-11-28 (Hora Local)
 
 ### feat(022, 023, 020): cupo y avisos al conductor, descarga desde la web y WhatsApp de soporte

@@ -58,3 +58,30 @@ En los videos del 28 nov:
 - Tutorial con video o voz.
 - Hoja plegable en la consola del conductor.
 - Guardar en el servidor que alguien ya vio un tutorial: es una preferencia local, como la bienvenida (011).
+
+## Enmienda 1 · Deslizar de verdad y punto en vivo (30 nov 2026)
+
+Solicitada por David con el video del 30 nov 2026 (web, sin sesión, fuera de Crucita). Implementada en el mismo PR: la revisión del PR es la aprobación.
+
+### Por qué
+- **La hoja salta.** Al arrastrar la cabecera, la hoja no se mueve con el dedo o el mouse: no pasa nada hasta soltar y entonces cambia de golpe. No se siente como un deslizamiento.
+- **No se ve dónde estás.** Fuera de Crucita el mapa no dibuja tu posición. «Mi ubicación» mueve el mapa a tu zona (en el video, Playa Prieta) pero no aparece ningún punto. Dentro de Crucita, en la web, el punto es un círculo fijo, sin la precisión ni el latido de Google Maps.
+
+### Criterios de aceptación
+
+#### F. Deslizar
+20. **Dado** la hoja abierta o plegada, **cuando** el pasajero arrastra el asa, la cabecera o la fila plegada, **entonces** la hoja sigue al dedo (o al mouse) mientras arrastra. No pasa de su alto abierto ni baja de plegada.
+21. **Cuando** suelta, si recorrió más de 36 px o fue un gesto rápido, la hoja termina de plegarse o abrirse con una animación corta (300 ms como máximo). Si no, vuelve a como estaba. Tocar el asa, «Ver opciones» o el mapa también anima.
+22. Con «Reducir movimiento» la hoja sigue al dedo, pero al soltar cambia sin animación.
+23. Siguen vigentes los criterios 3 a 5: lo escrito no se pierde, la hoja se abre sola ante un aviso y deslizar no activa el SOS.
+
+#### G. Punto en vivo
+24. **Dado** un pasajero que dio permiso de ubicación, **cuando** ve el mapa, **entonces** ve un punto azul con borde blanco en su posición, que se mueve en vivo, y un círculo azul claro con la precisión del GPS, como en Google Maps. También fuera de Crucita: el aviso «Estás fuera de la zona de servicio» no cambia.
+25. En la web el punto tiene un halo que late; con «Reducir movimiento» no late.
+26. «Mi ubicación» centra el mapa en ese punto (criterio 6).
+27. El punto solo se dibuja en el teléfono. No envía ni guarda ninguna posición nueva.
+
+### Fuera de alcance
+- Punto en el respaldo de OpenStreetMap de la web: es un `iframe` y no admite dibujos propios.
+- Seguir al pasajero con el mapa (modo navegación) y el cono de dirección.
+- Una tercera posición intermedia de la hoja.

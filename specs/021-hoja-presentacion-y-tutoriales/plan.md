@@ -35,3 +35,21 @@ Solo frontend. Sin migraciones, endpoints, eventos de socket ni dependencias nue
 - `useTutorialPrimeraVez(id, activo)`: pasajero en `MapScreen` con Tricimoto; encomienda al elegir Encomienda; conductor en `VerificationScreen` y en `DriverConsoleScreen` (misma clave: sale una vez).
 - Ayuda: sección «Tutoriales» para verlos otra vez.
 - El bono (2,00 USD, una vez por cédula) y las reglas de comisión salen del 020. Las cifras de comisión no se escriben fijas: se remite a la pestaña Créditos, porque el administrador las cambia sin desplegar.
+
+## Enmienda 1 · Deslizar de verdad y punto en vivo (30 nov 2026)
+
+Solo frontend. Sin dependencias nuevas.
+
+### F. Hoja que sigue al dedo
+- `HojaPlegable` guarda el alto del cuerpo en un `useSharedValue` de Reanimated. Un `View` interno mide el alto abierto con `onLayout`; el `Animated.View` de afuera recorta con `overflow: hidden` y ese alto.
+- El `Gesture.Pan` (asa, cabecera y fila plegada) mueve el alto en `onUpdate` con `altoDuranteArrastre` (puro, `'worklet'`). En `onEnd`, `accionTrasDeslizar` decide y `altoTrasSoltar` da el destino; se anima con `withTiming` de 260 ms y `ReduceMotion.System` (criterio 22).
+- La fila «¿A dónde vas? · Ver opciones» se abre y se cierra con el mismo progreso, para que no salte al cambiar.
+- Si cambia el contenido (resultados del buscador), el alto abierto se vuelve a medir y la hoja lo toma sin animar.
+  - Descartado: `@gorhom/bottom-sheet`, por lo mismo que en A.
+  - Descartado: `translateY` de toda la hoja. Deja un hueco abajo y el botón «Mi ubicación» y la barra de pestañas quedan desalineados.
+
+### G. Punto en vivo
+- Nativo: `showsUserLocation` siempre que haya permiso (antes solo dentro de Crucita). `react-native-maps` dibuja el punto azul de Google con su círculo de precisión y lo mueve solo.
+  - Descartado: un `Marker` propio. Re-renderiza en JavaScript con cada posición y se ve distinto del de Google.
+- Web (Google Maps): el `Marker` circular se cambia por un `OverlayView` con un `div` (punto, borde blanco y halo con `@keyframes`, apagado con `prefers-reduced-motion`), más un `google.maps.Circle` con la precisión (`radioPrecision`, puro: descarta valores inválidos o mayores a 2 km). Sigue con `navigator.geolocation.watchPosition`. El estilo se inyecta una vez; la CSP ya permite `style-src 'unsafe-inline'`.
+- No hay cambios en `useLocation` ni en lo que se envía al servidor (criterio 27).
