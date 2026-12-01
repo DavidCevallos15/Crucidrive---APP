@@ -1,4 +1,7 @@
-import { accionTrasDeslizar, fondoBotonUbicacion, llaveApertura, UMBRAL_DESLIZAR } from '../src/utils/hojaMapa';
+import {
+  DURACION_HOJA_MS, accionTrasDeslizar, altoDuranteArrastre, altoTrasSoltar, fondoBotonUbicacion, llaveApertura, progresoHoja, UMBRAL_DESLIZAR,
+} from '../src/utils/hojaMapa';
+import { PRECISION_MAX_M, radioPrecision } from '../src/utils/mapaWeb';
 import { ESPERA_MAX_LOGO_MS, olaLlegaAlCentro, TRAMOS_OLA } from '../src/utils/ola';
 import { consumirDespedida, DESPEDIDA_VIGENTE_MS, marcarDespedida, olvidarDespedida } from '../src/utils/despedida';
 import {
@@ -150,5 +153,55 @@ describe('021 · E. tutoriales', () => {
       expect(TUTORIALES[id].pasos.length).toBeLessThanOrEqual(6);
       for (const p of TUTORIALES[id].pasos) expect(p.texto.length).toBeLessThanOrEqual(260);
     }
+  });
+});
+
+describe('021 · Enmienda 1 · F. la hoja sigue al dedo', () => {
+  it('mientras arrastra, el alto sigue al dedo (criterio 20)', () => {
+    expect(altoDuranteArrastre(400, 100, 400)).toBe(300);
+    expect(altoDuranteArrastre(0, -150, 400)).toBe(150);
+  });
+  it('no pasa del alto abierto ni baja de plegada', () => {
+    expect(altoDuranteArrastre(400, -200, 400)).toBe(400);
+    expect(altoDuranteArrastre(100, 500, 400)).toBe(0);
+    expect(altoDuranteArrastre(0, -50, 0)).toBe(0);
+  });
+  it('al soltar termina la acción o vuelve a como estaba (criterio 21)', () => {
+    expect(altoTrasSoltar('plegar', false, 400)).toBe(0);
+    expect(altoTrasSoltar('desplegar', true, 400)).toBe(400);
+    expect(altoTrasSoltar(null, false, 400)).toBe(400);
+    expect(altoTrasSoltar(null, true, 400)).toBe(0);
+  });
+  it('un arrastre a medias y corto no cambia el estado', () => {
+    const dy = UMBRAL_DESLIZAR - 10;
+    const accion = accionTrasDeslizar(dy, 100);
+    expect(accion).toBeNull();
+    expect(altoTrasSoltar(accion, false, 400)).toBe(400);
+  });
+  it('la fila «Ver opciones» se mueve con el mismo progreso', () => {
+    expect(progresoHoja(0, 400)).toBe(0);
+    expect(progresoHoja(200, 400)).toBe(0.5);
+    expect(progresoHoja(400, 400)).toBe(1);
+    expect(progresoHoja(500, 400)).toBe(1);
+    expect(progresoHoja(10, 0)).toBe(1);
+  });
+  it('la animación dura 300 ms como máximo', () => {
+    expect(DURACION_HOJA_MS).toBeGreaterThan(0);
+    expect(DURACION_HOJA_MS).toBeLessThanOrEqual(300);
+  });
+});
+
+describe('021 · Enmienda 1 · G. punto en vivo', () => {
+  it('el círculo usa la precisión del GPS (criterio 24)', () => {
+    expect(radioPrecision(12)).toBe(12);
+    expect(radioPrecision(PRECISION_MAX_M)).toBe(PRECISION_MAX_M);
+  });
+  it('sin precisión útil no se dibuja círculo', () => {
+    expect(radioPrecision(PRECISION_MAX_M + 1)).toBeNull();
+    expect(radioPrecision(0)).toBeNull();
+    expect(radioPrecision(-5)).toBeNull();
+    expect(radioPrecision(Number.NaN)).toBeNull();
+    expect(radioPrecision(null)).toBeNull();
+    expect(radioPrecision(undefined)).toBeNull();
   });
 });

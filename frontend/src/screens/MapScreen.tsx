@@ -448,7 +448,8 @@ export const MapScreen: React.FC = () => {
         onPress={plegar}
         style={StyleSheet.absoluteFill}
         initialRegion={initialRegion}
-        showsUserLocation={!fueraDeZona}
+        // Punto en vivo con permiso, también fuera de Crucita (021, Enmienda 1, criterio 24).
+        showsUserLocation={hasPermission}
         showsMyLocationButton={false}
         showsCompass={false}
         mapType="standard"

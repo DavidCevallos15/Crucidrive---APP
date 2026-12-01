@@ -6,6 +6,7 @@ import { ESTILO_MAPA } from '../utils/estiloMapa';
 import {
   REGION_CRUCITA,
   eventoToque,
+  radioPrecision,
   urlScriptGoogleMaps,
   usarGoogleMaps,
   vistaDesdeRegion,
@@ -109,6 +110,69 @@ export const Marker = ({ coordinate, title, children }: MarkerProps) => {
   return null;
 };
 
+// ─── Punto en vivo ─────────────────────────────────────────────────────────
+const AZUL_PUNTO = '#1A73E8';
+const ID_ESTILO_PUNTO = 'crucidrive-punto-en-vivo';
+
+/** CSS del punto, una sola vez. Con «Reducir movimiento» el halo no late (criterio 25). */
+const instalarEstiloPunto = () => {
+  if (typeof document === 'undefined' || document.getElementById(ID_ESTILO_PUNTO)) return;
+  const estilo = document.createElement('style');
+  estilo.id = ID_ESTILO_PUNTO;
+  estilo.textContent = `
+.cd-punto{position:absolute;width:0;height:0;pointer-events:none}
+.cd-punto span{position:absolute;left:-10px;top:-10px;width:20px;height:20px;border-radius:50%;box-sizing:border-box}
+.cd-punto-halo{background:${AZUL_PUNTO};opacity:0;animation:cd-punto-latido 2s ease-out infinite}
+.cd-punto-centro{background:${AZUL_PUNTO};border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+@keyframes cd-punto-latido{0%{transform:scale(1);opacity:.45}100%{transform:scale(3);opacity:0}}
+@media (prefers-reduced-motion: reduce){.cd-punto-halo{animation:none}}`;
+  document.head.appendChild(estilo);
+};
+
+type PuntoEnVivo = { mover(centro: { lat: number; lng: number }, mapa: Google): void; setMap(mapa: Google | null): void };
+
+/** OverlayView con un div propio: un Marker no admite halo animado. */
+const crearPuntoEnVivo = (g: Google): PuntoEnVivo => {
+  instalarEstiloPunto();
+  class Punto extends (g.OverlayView as { new (): any }) {
+    private centro: { lat: number; lng: number } | null = null;
+    private readonly div: HTMLDivElement;
+
+    constructor() {
+      super();
+      this.div = document.createElement('div');
+      this.div.className = 'cd-punto';
+      this.div.setAttribute('role', 'img');
+      this.div.setAttribute('aria-label', 'Tu ubicación');
+      this.div.innerHTML = '<span class="cd-punto-halo"></span><span class="cd-punto-centro"></span>';
+    }
+
+    onAdd() {
+      this.getPanes()?.overlayLayer.appendChild(this.div);
+    }
+
+    draw() {
+      if (!this.centro) return;
+      const p = this.getProjection()?.fromLatLngToDivPixel(new g.LatLng(this.centro.lat, this.centro.lng));
+      if (!p) return;
+      this.div.style.left = `${p.x}px`;
+      this.div.style.top = `${p.y}px`;
+    }
+
+    onRemove() {
+      this.div.remove();
+    }
+
+    mover(centro: { lat: number; lng: number }, mapa: Google) {
+      this.centro = centro;
+      if (this.getMap() !== mapa) this.setMap(mapa);
+      else this.draw();
+    }
+  }
+  // setMap viene de OverlayView, que TypeScript no conoce (el script de Google se carga aparte).
+  return new Punto() as unknown as PuntoEnVivo;
+};
+
 // ─── Mapa ──────────────────────────────────────────────────────────────────
 type MapViewProps = {
   children?: React.ReactNode;
@@ -200,28 +264,45 @@ const MapView = forwardRef<MapaWebRef, MapViewProps>((props, ref) => {
     mapa.setZoom(vista.zoom);
   }, [mapa, region?.latitude, region?.longitude, region?.latitudeDelta]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Punto azul «Tú» con la ubicación del navegador.
+  // Punto en vivo «Tú», como en Google Maps (021, Enmienda 1, criterios 24 y 25): punto azul con
+  // borde blanco y halo que late, más un círculo con la precisión. Solo se dibuja: no se envía.
   useEffect(() => {
     if (!mapa || !showsUserLocation || typeof navigator === 'undefined' || !navigator.geolocation) return undefined;
     const g = ventana().google.maps;
-    const punto = new g.Marker({
+    const punto = crearPuntoEnVivo(g);
+    const precision = new g.Circle({
       map: null,
       clickable: false,
-      zIndex: 999,
-      title: 'Tú',
-      icon: { path: g.SymbolPath.CIRCLE, scale: 8, fillColor: '#1A73E8', fillOpacity: 1, strokeColor: '#FFFFFF', strokeWeight: 3 },
+      zIndex: 1,
+      strokeColor: AZUL_PUNTO,
+      strokeOpacity: 0.3,
+      strokeWeight: 1,
+      fillColor: AZUL_PUNTO,
+      fillOpacity: 0.12,
     });
+    const quitar = () => {
+      punto.setMap(null);
+      precision.setMap(null);
+    };
     const id = navigator.geolocation.watchPosition(
       (pos) => {
-        punto.setPosition({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        if (!punto.getMap()) punto.setMap(mapa);
+        const centro = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        punto.mover(centro, mapa);
+        const radio = radioPrecision(pos.coords.accuracy);
+        if (radio === null) {
+          precision.setMap(null);
+          return;
+        }
+        precision.setCenter(centro);
+        precision.setRadius(radio);
+        if (!precision.getMap()) precision.setMap(mapa);
       },
-      () => punto.setMap(null),
-      { enableHighAccuracy: true, maximumAge: 10_000 },
+      quitar,
+      { enableHighAccuracy: true, maximumAge: 5_000 },
     );
     return () => {
       navigator.geolocation.clearWatch(id);
-      punto.setMap(null);
+      quitar();
     };
   }, [mapa, showsUserLocation]);
 

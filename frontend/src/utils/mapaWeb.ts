@@ -55,3 +55,13 @@ export const vistaDesdeRegion = (region: MapRegionLike | null | undefined, altoP
 export const eventoToque = (lat: number, lng: number) => ({
   nativeEvent: { coordinate: { latitude: lat, longitude: lng } },
 });
+
+/** Precisión mayor a esto no se dibuja: un círculo de varios km no ayuda a ubicarse (021, Enmienda 1). */
+export const PRECISION_MAX_M = 2000;
+
+/** Radio del círculo de precisión del punto en vivo, en metros, o null si no sirve (criterio 24). */
+export const radioPrecision = (precision: number | null | undefined): number | null => {
+  if (typeof precision !== 'number' || !Number.isFinite(precision) || precision <= 0) return null;
+  if (precision > PRECISION_MAX_M) return null;
+  return precision;
+};
