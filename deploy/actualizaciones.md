@@ -51,7 +51,7 @@ Si tu cambio toca **cualquiera** de estas cosas, no basta con `eas update`:
 
 ## Publicar un APK nuevo en el enlace permanente (023, Enmienda 1)
 
-`https://tricimoto.app/apk` baja siempre el archivo `CruciDrive.apk` de la última versión en GitHub Releases. Los cambios de JavaScript no necesitan esto: llegan por aire. Solo hace falta si cambió el código nativo.
+`https://tricimoto.app/apk` redirige al APK vigente (`web/vercel.json`). Hasta el 9 ene 2027 apunta a un build de EAS, que vence ese día; después debe apuntar al archivo `CruciDrive.apk` de la última versión en GitHub Releases (023, T5). Los cambios de JavaScript no necesitan esto: llegan por aire. Solo hace falta si cambió el código nativo.
 
 ```bash
 # 1. APK de EAS (perfil preview): descárgalo y ponle este nombre exacto

@@ -6,7 +6,7 @@
 
 ### feat(023): APK directo con enlace permanente (Enmienda 1)
 - **Pedido:** David, 26 dic 2026. Los enlaces de EAS vencen a los 14 días y el último venció el 21 dic. Spec en `specs/023-descarga-desde-la-web/spec.md`, Enmienda 1.
-- **Web:** `tricimoto.app/apk` redirige al APK más reciente en GitHub Releases; `/descargar` suma «Descargar para Android» con los pasos de instalación. Al poner `PLAY_URL`, el APK directo se oculta.
+- **Web:** `tricimoto.app/apk` redirige al APK vigente. Por ahora es el build de EAS del 26 dic, que **vence el 9 ene 2027**; antes hay que pasarlo a GitHub Releases (T5); `/descargar` suma «Descargar para Android» con los pasos de instalación. Al poner `PLAY_URL`, el APK directo se oculta.
 - **Guía:** `deploy/actualizaciones.md`, cómo publicar otra versión sin cambiar el enlace.
 - **Pruebas:** `frontend/tests/descarga023.test.ts` (+2).
 - **Dependencias del backend:** `npm audit fix` por avisos nuevos de severidad alta (denegación de servicio) que dejaban el CI en rojo: `engine.io` 6.6.13, `socket.io-adapter` 2.5.9 y `ws` 8.23.4. Solo cambia `package-lock.json`. Backend 540/540. **Falta actualizar la VM** (`git pull`, `npm ci --omit=dev` y reiniciar).
