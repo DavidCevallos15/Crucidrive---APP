@@ -2,6 +2,14 @@
 
 ## HISTORIAL DE LOGS:
 
+## [1.99.0] - 2026-12-26 (Hora Local)
+
+### feat(023): APK directo con enlace permanente (Enmienda 1)
+- **Pedido:** David, 26 dic 2026. Los enlaces de EAS vencen a los 14 días y el último venció el 21 dic. Spec en `specs/023-descarga-desde-la-web/spec.md`, Enmienda 1.
+- **Web:** `tricimoto.app/apk` redirige al APK más reciente en GitHub Releases; `/descargar` suma «Descargar para Android» con los pasos de instalación. Al poner `PLAY_URL`, el APK directo se oculta.
+- **Guía:** `deploy/actualizaciones.md`, cómo publicar otra versión sin cambiar el enlace.
+- **Pruebas:** `frontend/tests/descarga023.test.ts` (+2).
+
 ## [1.98.0] - 2026-11-30 (Hora Local)
 
 ### feat(021): la hoja del mapa sigue al dedo y punto azul en vivo (Enmienda 1)

@@ -26,7 +26,7 @@ La portada de `tricimoto.app` solo decía que la app «pronto estará disponible
 6. **Dado** el enlace de confirmación de correo (015), **cuando** vuelve a la portada, **entonces** sigue mostrando «Tu correo quedó confirmado» o «El enlace ya no sirve».
 
 ## Fuera de alcance
-- Descarga directa del APK desde la web.
+- ~~Descarga directa del APK desde la web.~~ Incluida por la Enmienda 1.
 - App en App Store.
 - Una landing de marketing completa.
 
@@ -35,3 +35,13 @@ La portada de `tricimoto.app` solo decía que la app «pronto estará disponible
 - **G2 · Indexación:** se mantiene `noindex` hasta que la app esté en Play; ese día se quita.
 - **G3 · QR impreso:** siempre a `tricimoto.app/descargar`, nunca directo a Play.
 - **G4 · Medición:** sin analítica en la web.
+
+## Enmienda 1 · APK directo con enlace permanente (26 dic 2026)
+Pedida por David en el chat: «Hazlo permanente abierto a update».
+
+**Por qué:** la app aún no está en Google Play y los enlaces de EAS vencen a los 14 días. Lo que se comparte por WhatsApp con los conductores dejaba de funcionar.
+
+- **Regla:** `tricimoto.app/apk` descarga siempre el APK más reciente. La dirección no cambia al publicar otra versión.
+- **Criterio 7. Dado** que la app no está en Play, **cuando** alguien abre `/descargar`, **entonces** ve «Descargar para Android» con los pasos de instalación, además de «Próximamente en Google Play».
+- **Criterio 8. Dado** un APK nuevo publicado, **cuando** alguien usa el mismo enlace, **entonces** baja la versión nueva.
+- **Criterio 9. Dado** que David puso `PLAY_URL`, **cuando** alguien abre `/descargar`, **entonces** ya no ve el APK directo.

@@ -48,6 +48,23 @@ describe('023 · /descargar', () => {
     expect(portada).toContain('id="vencido"');
   });
 
+  test('Enmienda 1: APK directo por /apk, que redirige siempre a la última versión', () => {
+    expect(descargar).toMatch(/<a class="boton" href="\/apk">Descargar para Android<\/a>/);
+    expect(descargar).not.toContain('expo.dev');
+    const { redirects } = JSON.parse(web('vercel.json'));
+    expect(redirects).toEqual([
+      {
+        source: '/apk',
+        destination: 'https://github.com/DavidCevallos15/Crucidrive---APP/releases/latest/download/CruciDrive.apk',
+        permanent: false,
+      },
+    ]);
+  });
+
+  test('Enmienda 1: publicada en Play, el APK directo se oculta', () => {
+    expect(descargar).toMatch(/if \(PLAY_URL\) \{[\s\S]*getElementById\('apk'\)\.hidden = true/);
+  });
+
   test('Vercel sirve /descargar con las mismas cabeceras (cleanUrls)', () => {
     const vercel = JSON.parse(web('vercel.json'));
     expect(vercel.cleanUrls).toBe(true);

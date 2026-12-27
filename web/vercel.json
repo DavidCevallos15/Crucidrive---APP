@@ -1,5 +1,8 @@
 {
   "cleanUrls": true,
+  "redirects": [
+    { "source": "/apk", "destination": "https://github.com/DavidCevallos15/Crucidrive---APP/releases/latest/download/CruciDrive.apk", "permanent": false }
+  ],
   "rewrites": [{ "source": "/confirmado", "destination": "/index.html" }],
   "headers": [
     {
