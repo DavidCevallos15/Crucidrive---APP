@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../utils/supabaseClient';
 import type { Destino, Origen } from '../utils/solicitud';
 import { aplicaMinimo, argsCotizar, cotizar, dolares, notaTarifa, type ClienteCotizar, type Cotizacion } from '../utils/tarifa';
@@ -24,13 +24,17 @@ export const useTariff = (origen: Origen | null, destino: Destino | null, pasaje
   const args = argsCotizar(origen, destino, pasajeros);
   // La clave redondea a ~11 m: el GPS se mueve todo el tiempo y no debe pedir otra cotización.
   const clave = args ? JSON.stringify(args, (_, v) => (typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v)) : null;
+  // Se envía el punto exacto, el mismo que cobra el pedido: el redondeo solo decide cuándo volver a pedir.
+  const argsExactos = useRef(args);
+  argsExactos.current = args;
   const [respuesta, setRespuesta] = useState<{ clave: string; valor: Cotizacion | null } | null>(null);
 
   useEffect(() => {
     if (!clave) return;
     let vigente = true;
     const pedir = () => {
-      cotizar(supabase as unknown as ClienteCotizar, JSON.parse(clave))
+      if (!argsExactos.current) return;
+      cotizar(supabase as unknown as ClienteCotizar, argsExactos.current)
         .then((valor) => { if (vigente) setRespuesta({ clave, valor }); })
         .catch((error) => {
           console.warn('[Tarifa] No se pudo cotizar:', error);

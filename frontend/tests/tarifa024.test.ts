@@ -51,6 +51,12 @@ describe('024 · la app no fija precios', () => {
     expect(leer('src/hooks/useTariff.ts')).toContain('Se calcula al pedir');
   });
 
+  test('cotiza con el punto exacto, no con el redondeado', () => {
+    const hook = leer('src/hooks/useTariff.ts');
+    expect(hook).toContain('argsExactos.current)');
+    expect(hook).not.toContain('JSON.parse(clave)');
+  });
+
   test('la encomienda sigue a convenir, con una referencia', () => {
     const mapa = leer('src/screens/MapScreen.tsx');
     expect(mapa).toContain("isParcel ? 'Precio a convenir' : tarifa.formattedPrice");
