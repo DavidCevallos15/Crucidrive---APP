@@ -2,6 +2,13 @@
 
 ## HISTORIAL DE LOGS:
 
+## [2.1.0] - 2026-12-27 (Hora Local)
+
+### feat(024): tarifas y novedades en Ayuda y Acerca de
+- **Pedido:** David, 27 dic 2026. Criterio 10 de la spec 024.
+- **App:** `GuiaTarifas` lista los precios vigentes leídos de `zonas` y `tarifas_destino`; ninguno queda escrito en la app. Acerca de suma «Novedades».
+- **Pruebas:** `frontend/tests/guiaTarifas024.test.ts` (4).
+
 ## [2.0.0] - 2026-12-27 (Hora Local)
 
 ### feat(024): tarifas por destino, mínimo por viaje y tarifa nocturna

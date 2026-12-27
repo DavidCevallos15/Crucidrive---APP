@@ -22,6 +22,8 @@ import { DeleteAccountPanel } from '../components/DeleteAccountPanel';
 import { TEXTO_INSTALAR, leerEntorno, pasosInstalar } from '../utils/instalarIphone';
 import { requestOpenWebPreferencesModal } from '../utils/preferenciasWeb';
 import { TutorialModal } from '../components/TutorialModal';
+import { GuiaTarifas } from '../components/GuiaTarifas';
+import { NOVEDADES } from '../utils/guiaTarifas';
 import { PreferenciaAvisosDemanda } from '../components/PreferenciaAvisosDemanda';
 import { TUTORIALES, type TutorialId } from '../utils/tutoriales';
 
@@ -113,8 +115,8 @@ export default function SettingsScreen({ page }: { page: SettingsPage }) {
         <Text style={styles.group}>Información y asistencia</Text>
         {row('Seguridad', 'Cuenta, conductor y emergencias', 'shield-checkmark-outline', () => go('seguridad'))}
         {row('Privacidad y mis datos', 'Privacidad, términos, reembolsos y cuenta', 'lock-closed-outline', () => go('privacidad'))}
-        {row('Ayuda', 'Viajes, encomiendas y solución de problemas', 'help-circle-outline', () => go('ayuda'))}
-        {row('Acerca de la app', 'Servicios, tarifas y versión', 'information-circle-outline', () => go('acerca'))}
+        {row('Ayuda', 'Tarifas, viajes, encomiendas y solución de problemas', 'help-circle-outline', () => go('ayuda'))}
+        {row('Acerca de la app', 'Tarifas, novedades y versión', 'information-circle-outline', () => go('acerca'))}
         {Platform.OS === 'web' && row('Preferencias de cookies y mapa', 'Elegir entre Google Maps o solo almacenamiento esencial', 'options-outline', () => requestOpenWebPreferencesModal())}
         {Platform.OS === 'web' && row('Instalar en el iPhone', 'Agrégala a la pantalla de inicio desde Safari', 'phone-portrait-outline', () => go('ayuda'))}
       </>}
@@ -151,6 +153,7 @@ export default function SettingsScreen({ page }: { page: SettingsPage }) {
         {row(TUTORIALES.pasajero.titulo, 'Paso a paso para pedir un viaje', 'navigate-outline', () => setTutorialAbierto('pasajero'))}
         {row(TUTORIALES.encomienda.titulo, 'Recogida, entrega y precio por chat', 'cube-outline', () => setTutorialAbierto('encomienda'))}
         {row(TUTORIALES.conductor.titulo, 'Registro, créditos y bono de bienvenida', 'car-outline', () => setTutorialAbierto('conductor'))}
+        <GuiaTarifas />
         {Platform.OS === 'web' && paragraph(TEXTO_INSTALAR.titulo, pasosInstalar(leerEntorno()).map((p, i) => `${i + 1}. ${p}`).join('\n'))}
         {paragraph('¿Cómo solicito una tricimoto?', 'Elige Tricimoto, indica desde dónde sales y a dónde vas. Revisa el número de pasajeros y el total antes de solicitar. Necesitas una cuenta para confirmar.')}
         {paragraph('¿Cómo envío una encomienda?', 'Elige Encomienda. Indica recogida, destino, contenido y quién recibe. Una vez que un conductor acepte, usa el chat para acordar el precio antes de entregar el paquete.')}
@@ -163,7 +166,9 @@ export default function SettingsScreen({ page }: { page: SettingsPage }) {
       {page === 'acerca' && <>
         <View style={styles.brand}><BrandLockup /></View>
         {paragraph('Hecho para Crucita', 'CruciDrive conecta pasajeros con conductores de tricimoto y permite solicitar encomiendas dentro de su zona de servicio. No ofrece automóviles, viajes interprovinciales ni transporte de carga pesada.')}
-        {paragraph('Precio del servicio', 'El precio de un viaje depende del destino, de cuántas personas van y del horario; ves el total antes de solicitar. En las encomiendas, el precio se acuerda directamente con el conductor por el chat antes de entregar el paquete. La app no procesa cobros electrónicos.')}
+        <GuiaTarifas />
+        {paragraph('Cómo se paga', 'Pagas en efectivo al conductor. La app no procesa cobros electrónicos.')}
+        {NOVEDADES.map((n) => paragraph(`Novedades · ${n.fecha}`, n.cambios.map((c) => `• ${c}`).join('\n')))}
         {paragraph('Antes de enviar', 'La encomienda debe ser adecuada para transportarse en tricimoto. Consulta al conductor el espacio disponible y las condiciones de entrega antes de entregarla. No envíes objetos peligrosos, prohibidos o que no puedas embalar de forma segura.')}
         {paragraph('Versión', `CruciDrive ${Constants.expoConfig?.version ?? '1.0.0'} · ${Platform.OS === 'web' ? 'Web' : Platform.OS === 'android' ? 'Android' : 'iOS'}\nCrucita, Manabí, Ecuador${actualizacion ? `\n${actualizacion}` : ''}`)}
       </>}
