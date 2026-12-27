@@ -1,6 +1,6 @@
 # 024 · Tarifas por destino, mínimo por viaje y tarifa nocturna
 
-Estado: **Borrador implementado en PR.** David aprobó el 26 dic 2026 redactarla y actualizar la app. **Falta que confirme los valores de T1 a T7** antes de llevarlos a producción. Modifica D-08 (queda como D-23).
+Estado: **Aprobada e implementada.** David aprobó el 26 dic 2026 redactarla y actualizar la app. Confirmó los valores el 27 dic 2026 y están en producción. Modifica D-08 (queda como D-23).
 
 ## Por qué
 La app cobraba 0,50 USD por persona a cualquier destino. Un conductor de Crucita avisó el 26 dic 2026 de los precios reales: a La Boca se cobran 3 USD, seis veces más. Con el precio anterior, los conductores rechazarían esos viajes o discutirían el cobro con el pasajero.
@@ -20,6 +20,7 @@ La app cobraba 0,50 USD por persona a cualquier destino. Un conductor de Crucita
 7. **Dado** que David cambia o apaga una tarifa, **cuando** alguien cotiza, **entonces** ve el precio nuevo sin actualizar la app.
 8. **Dado** que no hay conexión o el servidor no responde, **cuando** el pasajero mira el total, **entonces** lee «Se calcula al pedir», nunca un precio inventado.
 9. **Dada** una encomienda, **cuando** se prepara, **entonces** el precio sigue a convenir (D-14) y se muestra una referencia: suele costar el doble del pasaje y algo más si ocupa mucho espacio.
+10. **Dado** cualquier usuario o visitante, **cuando** abre Ayuda o Acerca de, **entonces** ve las tarifas vigentes leídas del servidor; sin conexión puede reintentar y no ve cifras. Acerca de incluye las novedades.
 
 ## Fuera de alcance
 - Precio por distancia o por ruta exacta.
