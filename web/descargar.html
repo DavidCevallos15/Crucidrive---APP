@@ -22,6 +22,7 @@
     h2 { margin: 24px 0 8px; font-size: 18px; }
     p, li { margin: 0 0 14px; font-size: 16px; line-height: 1.5; color: var(--suave); }
     ol { padding-left: 20px; margin: 0 0 8px; }
+    ol.pasos { margin-top: 16px; }
     a.boton, span.boton { display: block; text-align: center; margin-top: 16px; padding: 16px; border-radius: 14px; font-weight: 700;
       font-size: 17px; text-decoration: none; min-height: 52px; }
     a.boton { background: var(--vino); color: #fff; }
@@ -44,6 +45,15 @@
 
       <div id="android">
         <a class="boton" id="play" href="#" hidden>Descargar en Google Play</a>
+        <!-- 023, Enmienda 1: /apk redirige al APK vigente (web/vercel.json). -->
+        <div id="apk">
+          <a class="boton" href="/apk">Descargar para Android</a>
+          <ol class="pasos">
+            <li>Abre el archivo descargado (unos 120 MB, mejor con Wi-Fi).</li>
+            <li>Si Android lo pide, permite <strong>instalar apps desconocidas</strong> para tu navegador.</li>
+            <li>Abre CruciDrive con internet: las mejoras llegan solas.</li>
+          </ol>
+        </div>
         <span class="boton" id="pronto">Próximamente en Google Play</span>
       </div>
 
@@ -84,6 +94,7 @@
         play.href = PLAY_URL;
         play.hidden = false;
         document.getElementById('pronto').hidden = true;
+        document.getElementById('apk').hidden = true;
         // En Android va directo a la ficha (criterio 2); el botón queda por si el navegador no redirige.
         if (esAndroid) location.replace(PLAY_URL);
       }

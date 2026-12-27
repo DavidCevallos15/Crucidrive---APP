@@ -48,6 +48,22 @@ describe('023 · /descargar', () => {
     expect(portada).toContain('id="vencido"');
   });
 
+  test('Enmienda 1: APK directo por /apk, con redirección temporal a un .apk', () => {
+    expect(descargar).toMatch(/<a class="boton" href="\/apk">Descargar para Android<\/a>/);
+    expect(descargar).not.toContain('expo.dev');
+    const { redirects } = JSON.parse(web('vercel.json'));
+    expect(redirects).toHaveLength(1);
+    expect(redirects[0]).toMatchObject({ source: '/apk', permanent: false });
+    // Solo orígenes propios: el build de EAS o el release del repo.
+    expect(redirects[0].destination).toMatch(
+      /^https:\/\/(expo\.dev\/artifacts\/eas\/|github\.com\/DavidCevallos15\/Crucidrive---APP\/releases\/)[\w\-/.]+\.apk$/,
+    );
+  });
+
+  test('Enmienda 1: publicada en Play, el APK directo se oculta', () => {
+    expect(descargar).toMatch(/if \(PLAY_URL\) \{[\s\S]*getElementById\('apk'\)\.hidden = true/);
+  });
+
   test('Vercel sirve /descargar con las mismas cabeceras (cleanUrls)', () => {
     const vercel = JSON.parse(web('vercel.json'));
     expect(vercel.cleanUrls).toBe(true);

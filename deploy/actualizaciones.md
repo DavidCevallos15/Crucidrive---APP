@@ -48,3 +48,16 @@ Si tu cambio toca **cualquiera** de estas cosas, no basta con `eas update`:
 - Una actualización que falla al arrancar hace que el teléfono vuelva solo a la anterior que funcionaba.
 - Para quitar una mala de un canal: `npx eas-cli update:rollback` (guiado). Permite volver a una actualización publicada antes o al código de la instalación. Al publicar de nuevo, todos reciben la nueva.
 - Cambios de la API o de la BD: mientras haya APK viejos, el backend y las migraciones deben seguir aceptando lo anterior.
+
+## Publicar un APK nuevo en el enlace permanente (023, Enmienda 1)
+
+`https://tricimoto.app/apk` redirige al APK vigente (`web/vercel.json`). Hasta el 9 ene 2027 apunta a un build de EAS, que vence ese día; después debe apuntar al archivo `CruciDrive.apk` de la última versión en GitHub Releases (023, T5). Los cambios de JavaScript no necesitan esto: llegan por aire. Solo hace falta si cambió el código nativo.
+
+```bash
+# 1. APK de EAS (perfil preview): descárgalo y ponle este nombre exacto
+curl -L -o CruciDrive.apk "<enlace .apk de expo.dev>"
+# 2. Publícalo como última versión
+gh release create apk-AAAA-MM-DD CruciDrive.apk --latest --title "CruciDrive para Android" --notes "Qué cambió"
+```
+
+El nombre del archivo no puede cambiar: es parte del enlace. El APK debe llevar la misma firma (la de EAS) para instalarse encima del anterior.
