@@ -1,10 +1,10 @@
 // Spec 024, criterio 10: tarifas y novedades en Ayuda y Acerca de.
 import * as fs from 'fs';
 import * as path from 'path';
-import { NOVEDADES, armarGuia, horaLegible, type FilaZona } from '../src/utils/guiaTarifas';
+import { NOVEDADES, armarGuia, horaLegible, notaNocheEncomienda, type FilaZona } from '../src/utils/guiaTarifas';
 
 const leer = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
-const zona: FilaZona = { precio_por_persona: '0.50', precio_noche: '1.00', noche_desde: '22:00:00', noche_hasta: '05:00:00' };
+const zona: FilaZona = { precio_por_persona: '0.50', precio_noche: '1.00', noche_desde: '22:00:00', noche_hasta: '05:00:00', recargo_noche_encomienda: '0.50' };
 
 describe('024 · guía de tarifas', () => {
   test('ordena de menor a mayor precio, con mínimo y horario nocturno', () => {
@@ -23,6 +23,11 @@ describe('024 · guía de tarifas', () => {
 
   test('sin tarifa nocturna no muestra esa fila', () => {
     expect(armarGuia({ ...zona, precio_noche: null, noche_desde: null, noche_hasta: null }, [])).toHaveLength(1);
+  });
+
+  test('recargo nocturno de encomiendas, solo si la zona lo tiene', () => {
+    expect(notaNocheEncomienda(zona)).toBe(' De 10:00 p. m. a 5:00 a. m. se suman $0.50.');
+    expect(notaNocheEncomienda({ ...zona, recargo_noche_encomienda: null })).toBe('');
   });
 
   test('horas de 12 en el mediodía y la medianoche', () => {

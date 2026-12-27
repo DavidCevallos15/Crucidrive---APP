@@ -56,10 +56,4 @@ describe('024 · la app no fija precios', () => {
     expect(hook).toContain('argsExactos.current)');
     expect(hook).not.toContain('JSON.parse(clave)');
   });
-
-  test('la encomienda sigue a convenir, con una referencia', () => {
-    const mapa = leer('src/screens/MapScreen.tsx');
-    expect(mapa).toContain("isParcel ? 'Precio a convenir' : tarifa.formattedPrice");
-    expect(mapa).toContain('REFERENCIA_ENCOMIENDA');
-  });
 });

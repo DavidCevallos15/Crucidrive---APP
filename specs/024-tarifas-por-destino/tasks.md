@@ -6,3 +6,6 @@
 - [x] **T4 · Producción:** 0023 aplicada, precios comprobados y EAS Update publicado (27 dic 2026).
 - [ ] **T5 · Puerto Higuerón:** añadir su fila cuando haya ubicación y precio.
 - [x] **T6 · Tarifas y novedades en Ayuda y Acerca de (criterio 10).** *Prueba:* `frontend/tests/guiaTarifas024.test.ts`.
+- [x] **T7 · Enmienda 1: referencia de encomiendas por ruta (criterios 9 y 11).** *Prueba:* `supabase/tests/rls_012.sql` (22 en verde) y `frontend/tests/referenciaEncomienda024.test.ts`.
+- [ ] **T8 · Enmienda 1 en producción:** 0024 aplicada y EAS Update publicado.
+- [ ] **T9 · Playa Kids:** añadir su punto y sus dos rutas cuando haya ubicación.

@@ -19,3 +19,9 @@
 
 ## Volver atrás
 `update tarifas_destino set activa = false;` y `update zonas set precio_noche = null, noche_desde = null, noche_hasta = null;` dejan el precio en 0,50 por persona.
+
+## Enmienda 1 · Referencia de encomiendas
+- **Migración `0024_referencia_encomiendas.sql`:** `puntos_encomienda` (centro y radio de cada lugar de la lista), `rutas_encomienda` (un precio por par, sin importar el orden), `zonas.recargo_noche_encomienda` y `referencia_encomienda(...)`. No toca el trigger: la tarifa de una encomienda sigue `null`.
+- **App:** `useReferenciaEncomienda` en la ficha del mapa y la lista completa en `GuiaTarifas`.
+- *Descartado:* usar los sectores. Los Ranchos y La Sequita tienen precio propio y están dentro de Los Arenales.
+- *Descartado:* reutilizar `tarifas_destino`: guarda precio por persona y destino; aquí el precio es por carrera y por par.

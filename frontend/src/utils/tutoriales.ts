@@ -41,7 +41,7 @@ export const TUTORIALES: Record<TutorialId, Tutorial> = {
     pasos: [
       { icono: 'cube-outline', titulo: 'Recogida y entrega', texto: 'Indica dónde recogemos el paquete y dónde lo entregamos, con un lugar o un sector.' },
       { icono: 'create-outline', titulo: 'Qué envías y quién recibe', texto: 'Describe el contenido y escribe el nombre de quien recibe. El conductor ve estos datos solo cuando acepta.' },
-      { icono: 'chatbubbles-outline', titulo: 'Acuerden el precio', texto: 'El precio de una encomienda se acuerda por el chat con el conductor, antes de entregarle el paquete. Suele costar el doble del pasaje.' },
+      { icono: 'chatbubbles-outline', titulo: 'Acuerden el precio', texto: 'El precio de una encomienda se acuerda por el chat con el conductor, antes de entregarle el paquete. Verás un precio de referencia según la ruta.' },
       { icono: 'checkmark-done-outline', titulo: 'Sigue la entrega', texto: 'Sigue al conductor en el mapa y escríbele por el chat hasta la entrega. Solo envía cosas que quepan y viajen seguras en una tricimoto.' },
     ],
   },

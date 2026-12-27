@@ -19,8 +19,9 @@ La app cobraba 0,50 USD por persona a cualquier destino. Un conductor de Crucita
 6. **Dado** un visitante o un usuario, **cuando** consulta, **entonces** puede cotizar y leer las tarifas, pero no cambiarlas.
 7. **Dado** que David cambia o apaga una tarifa, **cuando** alguien cotiza, **entonces** ve el precio nuevo sin actualizar la app.
 8. **Dado** que no hay conexión o el servidor no responde, **cuando** el pasajero mira el total, **entonces** lee «Se calcula al pedir», nunca un precio inventado.
-9. **Dada** una encomienda, **cuando** se prepara, **entonces** el precio sigue a convenir (D-14) y se muestra una referencia: suele costar el doble del pasaje y algo más si ocupa mucho espacio.
+9. **Dada** una encomienda, **cuando** se prepara, **entonces** el precio sigue a convenir (D-14) y se muestra el precio de referencia de esa ruta (Enmienda 1; antes decía «el doble del pasaje»).
 10. **Dado** cualquier usuario o visitante, **cuando** abre Ayuda o Acerca de, **entonces** ve las tarifas vigentes leídas del servidor; sin conexión puede reintentar y no ve cifras. Acerca de incluye las novedades.
+11. **Dada** una ruta que no está en la lista, o sin conexión, **cuando** se prepara la encomienda, **entonces** no se muestra ninguna cifra.
 
 ## Fuera de alcance
 - Precio por distancia o por ruta exacta.
@@ -41,3 +42,22 @@ El conductor dio rangos en algunos casos. Se usó el valor bajo.
 | T7 | Puerto Higuerón | 1,50 o 2,00 | **Sin configurar:** falta su ubicación en el mapa. Mientras tanto se cobra según dónde caiga el punto |
 
 Es la versión de un solo conductor. Conviene contrastarla con otro.
+
+## Enmienda 1 · Referencia de encomiendas por ruta (27 dic 2026)
+David entregó la lista oficial que usa el conductor y eligió en el chat: **solo encomiendas** y **como referencia, no como precio fijo**. Los viajes de pasajeros no cambian.
+
+| Ruta (ida y vuelta) | Referencia |
+| --- | --- |
+| Dentro de Los Arenales | 1,50 |
+| Los Arenales – Los Ranchos | 1,50 |
+| Los Arenales – Crucita | 2,00 |
+| Los Arenales – Las Gilces | 2,50 |
+| Los Arenales – La Sequita | 2,50 |
+| Los Arenales – La Boca | 2,75 |
+| Crucita – Los Ranchos | 2,00 |
+| Crucita – Las Gilces | 2,75 |
+| Crucita – La Boca | 3,00 |
+
+Desde las 22:00 se suman 0,50. La lista no dice hasta qué hora: se usa el mismo horario nocturno de los viajes (05:00).
+
+**Falta Playa Kids** (Los Arenales 2,00; Crucita 2,50): no se conoce su ubicación. El Mirador y las rutas entre Los Ranchos, Las Gilces, La Boca y La Sequita no están en la lista, así que no muestran cifra.
