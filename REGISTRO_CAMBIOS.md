@@ -9,6 +9,7 @@
 - **Web:** `tricimoto.app/apk` redirige al APK más reciente en GitHub Releases; `/descargar` suma «Descargar para Android» con los pasos de instalación. Al poner `PLAY_URL`, el APK directo se oculta.
 - **Guía:** `deploy/actualizaciones.md`, cómo publicar otra versión sin cambiar el enlace.
 - **Pruebas:** `frontend/tests/descarga023.test.ts` (+2).
+- **Dependencias del backend:** `npm audit fix` por avisos nuevos de severidad alta (denegación de servicio) que dejaban el CI en rojo: `engine.io` 6.6.13, `socket.io-adapter` 2.5.9 y `ws` 8.23.4. Solo cambia `package-lock.json`. Backend 540/540. **Falta actualizar la VM** (`git pull`, `npm ci --omit=dev` y reiniciar).
 
 ## [1.98.0] - 2026-11-30 (Hora Local)
 
