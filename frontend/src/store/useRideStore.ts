@@ -55,7 +55,7 @@ export interface ActiveRide {
   destinationName: string;
   /** Número de pasajeros */
   passengers: number;
-  /** Total en USD (0,50 por persona; lo fija el servidor) */
+  /** Total en USD; lo fija el servidor según destino, personas y horario (024) */
   price: number | null;
   /** Referencia de texto libre del destino (opcional) */
   destinationNote: string;

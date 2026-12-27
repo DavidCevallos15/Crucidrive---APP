@@ -2,6 +2,8 @@
 -- Debe terminar con 'RLS 003: TODAS LAS PRUEBAS TERMINARON' y todas las filas en t.
 \set ON_ERROR_STOP 1
 \set QUIET 1
+-- Sin tarifa nocturna (0023): estas pruebas comprueban el precio normal a cualquier hora.
+update zonas set precio_noche = null, noche_desde = null, noche_hasta = null;
 insert into auth.users values
   ('11111111-1111-1111-1111-111111111111'),  -- pasajero
   ('22222222-2222-2222-2222-222222222222'),  -- conductor

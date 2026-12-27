@@ -163,7 +163,7 @@ export default function SettingsScreen({ page }: { page: SettingsPage }) {
       {page === 'acerca' && <>
         <View style={styles.brand}><BrandLockup /></View>
         {paragraph('Hecho para Crucita', 'CruciDrive conecta pasajeros con conductores de tricimoto y permite solicitar encomiendas dentro de su zona de servicio. No ofrece automóviles, viajes interprovinciales ni transporte de carga pesada.')}
-        {paragraph('Precio del servicio', 'Los viajes de pasajeros usan la tarifa configurada por persona y muestran el total antes de solicitar. En las encomiendas, el precio se acuerda directamente con el conductor por el chat antes de entregar el paquete. La app no procesa cobros electrónicos.')}
+        {paragraph('Precio del servicio', 'El precio de un viaje depende del destino, de cuántas personas van y del horario; ves el total antes de solicitar. En las encomiendas, el precio se acuerda directamente con el conductor por el chat antes de entregar el paquete. La app no procesa cobros electrónicos.')}
         {paragraph('Antes de enviar', 'La encomienda debe ser adecuada para transportarse en tricimoto. Consulta al conductor el espacio disponible y las condiciones de entrega antes de entregarla. No envíes objetos peligrosos, prohibidos o que no puedas embalar de forma segura.')}
         {paragraph('Versión', `CruciDrive ${Constants.expoConfig?.version ?? '1.0.0'} · ${Platform.OS === 'web' ? 'Web' : Platform.OS === 'android' ? 'Android' : 'iOS'}\nCrucita, Manabí, Ecuador${actualizacion ? `\n${actualizacion}` : ''}`)}
       </>}

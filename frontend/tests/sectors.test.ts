@@ -1,9 +1,6 @@
-import * as sectorsModule from '../src/constants/sectors';
 import {
   SECTORS,
-  PRICE_PER_PERSON_USD,
   MAX_PASSENGERS,
-  calculateFare,
   findNearestSector,
 } from '../src/constants/sectors';
 
@@ -40,34 +37,8 @@ describe('sectors constants', () => {
     });
   });
 
-  describe('pricing (D-08: 0.50 USD per person)', () => {
-    it('charges 0.50 USD per person', () => {
-      expect(PRICE_PER_PERSON_USD).toBe(0.5);
-    });
-
-    it.each([
-      [1, 0.5],
-      [2, 1.0],
-      [3, 1.5],
-      [4, 2.0],
-      [7, 3.5],
-    ])('%i passenger(s) cost %f USD', (passengers, expected) => {
-      expect(calculateFare(passengers)).toBe(expected);
-    });
-
-    it.each([0, -3, 1.5, NaN])('falls back to one passenger for invalid count %p', (passengers) => {
-      expect(calculateFare(passengers)).toBe(0.5);
-    });
-
-    it('does not depend on sectors or distance (no route fare matrix)', () => {
-      expect('TARIFFS' in sectorsModule).toBe(false);
-      expect('findTariff' in sectorsModule).toBe(false);
-    });
-
-    it('allows up to the technical passenger limit', () => {
-      expect(MAX_PASSENGERS).toBe(20);
-      expect(calculateFare(MAX_PASSENGERS)).toBe(10);
-    });
+  it('allows up to the technical passenger limit', () => {
+    expect(MAX_PASSENGERS).toBe(20);
   });
 
   describe('findNearestSector', () => {

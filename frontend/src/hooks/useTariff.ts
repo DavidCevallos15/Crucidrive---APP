@@ -1,37 +1,58 @@
-import { useMemo } from 'react';
-import { calculateFare, PRICE_PER_PERSON_USD } from '../constants/sectors';
+import { useEffect, useMemo, useState } from 'react';
+import { supabase } from '../utils/supabaseClient';
+import type { Destino, Origen } from '../utils/solicitud';
+import { aplicaMinimo, argsCotizar, cotizar, dolares, notaTarifa, type ClienteCotizar, type Cotizacion } from '../utils/tarifa';
 
-/**
- * Resultado del cálculo de tarifa.
- */
 interface TariffResult {
-  /** Total estimado en USD (precio por persona × pasajeros) */
-  total: number;
-  /** Total con símbolo de moneda, p. ej. "$1.50" */
+  /** "$3.00", "Calculando…" o, sin respuesta del servidor, "Se calcula al pedir" */
   formattedPrice: string;
-  /** Precio unitario con símbolo de moneda, p. ej. "$0.50" */
+  /** "$1.50" por persona; vacío si no hay cotización o se cobra el mínimo por viaje */
   formattedPricePerPerson: string;
+  /** Motivo de un precio distinto al normal ("Tarifa nocturna"); vacío si no aplica */
+  nota: string;
+  /** Hay un total del servidor para esta ruta y estos pasajeros */
+  lista: boolean;
 }
 
+const REINTENTO_MS = 60_000;
+
 /**
- * Hook para calcular la tarifa de un viaje en Crucita.
- *
- * El cobro es de 0,50 USD por persona, sin importar sectores ni distancia (D-08).
- * Es una estimación para mostrar al pasajero: el servidor calcula el valor real.
- *
- * @param passengers - Número de pasajeros
- *
- * @example
- * const { formattedPrice } = useTariff(3);
- * // formattedPrice → "$1.50"
+ * Total del viaje según destino, personas y horario (paso 024). Lo calcula el servidor, sin cuenta
+ * también. Se vuelve a pedir cada minuto por si empieza o termina la tarifa nocturna.
  */
-export const useTariff = (passengers: number): TariffResult => {
-  return useMemo(() => {
-    const total = calculateFare(passengers);
-    return {
-      total,
-      formattedPrice: `$${total.toFixed(2)}`,
-      formattedPricePerPerson: `$${PRICE_PER_PERSON_USD.toFixed(2)}`,
+export const useTariff = (origen: Origen | null, destino: Destino | null, pasajeros: number): TariffResult => {
+  const args = argsCotizar(origen, destino, pasajeros);
+  // La clave redondea a ~11 m: el GPS se mueve todo el tiempo y no debe pedir otra cotización.
+  const clave = args ? JSON.stringify(args, (_, v) => (typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v)) : null;
+  const [respuesta, setRespuesta] = useState<{ clave: string; valor: Cotizacion | null } | null>(null);
+
+  useEffect(() => {
+    if (!clave) return;
+    let vigente = true;
+    const pedir = () => {
+      cotizar(supabase as unknown as ClienteCotizar, JSON.parse(clave))
+        .then((valor) => { if (vigente) setRespuesta({ clave, valor }); })
+        .catch((error) => {
+          console.warn('[Tarifa] No se pudo cotizar:', error);
+          // Un fallo no borra un total que ya se había calculado para la misma ruta.
+          if (vigente) setRespuesta((previa) => (previa?.clave === clave && previa.valor ? previa : { clave, valor: null }));
+        });
     };
-  }, [passengers]);
+    pedir();
+    const id = setInterval(pedir, REINTENTO_MS);
+    return () => { vigente = false; clearInterval(id); };
+  }, [clave]);
+
+  return useMemo(() => {
+    const actual = respuesta && respuesta.clave === clave ? respuesta : null;
+    if (!actual?.valor) {
+      return { formattedPrice: clave && !actual ? 'Calculando…' : 'Se calcula al pedir', formattedPricePerPerson: '', nota: '', lista: false };
+    }
+    return {
+      formattedPrice: dolares(actual.valor.total),
+      formattedPricePerPerson: aplicaMinimo(actual.valor, pasajeros) ? '' : dolares(actual.valor.porPersona),
+      nota: notaTarifa(actual.valor, pasajeros),
+      lista: true,
+    };
+  }, [respuesta, clave, pasajeros]);
 };
