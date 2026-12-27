@@ -9,6 +9,7 @@ export interface FilaZona {
   precio_noche: number | string | null;
   noche_desde: string | null;
   noche_hasta: string | null;
+  recargo_noche_encomienda: number | string | null;
 }
 
 export interface FilaDestino {
@@ -48,6 +49,28 @@ export const armarGuia = (zona: FilaZona, destinos: FilaDestino[]): FilaGuia[] =
   return [normal, ...especiales, ...noche];
 };
 
+export interface FilaPunto { id: string; nombre: string }
+export interface FilaRuta { desde_id: string; hasta_id: string; precio: number | string }
+
+/** Precios de referencia de encomiendas, de menor a mayor (Enmienda 1). */
+export const armarRutas = (puntos: FilaPunto[], rutas: FilaRuta[]): FilaGuia[] => {
+  const nombre = new Map(puntos.map((p) => [p.id, p.nombre]));
+  return [...rutas]
+    .filter((r) => nombre.has(r.desde_id) && nombre.has(r.hasta_id))
+    .sort((a, b) => Number(a.precio) - Number(b.precio))
+    .map((r) => ({
+      titulo: r.desde_id === r.hasta_id ? `Dentro de ${nombre.get(r.desde_id)}` : `${nombre.get(r.desde_id)} – ${nombre.get(r.hasta_id)}`,
+      precio: dolares(Number(r.precio)),
+      detalle: '',
+    }));
+};
+
+/** Aviso del recargo nocturno de encomiendas; vacío si la zona no lo tiene. */
+export const notaNocheEncomienda = (z: FilaZona): string =>
+  z.recargo_noche_encomienda != null && z.noche_desde && z.noche_hasta
+    ? ` De ${horaLegible(z.noche_desde)} a ${horaLegible(z.noche_hasta)} se suman ${dolares(Number(z.recargo_noche_encomienda))}.`
+    : '';
+
 export const NOTA_GUIA = 'La ida y la vuelta cuestan lo mismo. Antes de pedir siempre ves el total.';
 
 /** Novedades de Acerca de, la más reciente primero. Sin cifras: los precios vigentes están en la guía. */
@@ -57,7 +80,7 @@ export const NOVEDADES: readonly { fecha: string; cambios: readonly string[] }[]
     cambios: [
       'El precio del viaje ahora depende del destino, de cuántas personas van y de la hora.',
       'Antes de pedir ves el total y por qué cuesta más, si aplica.',
-      'Las encomiendas siguen a convenir y ahora muestran un precio de referencia.',
+      'Las encomiendas siguen a convenir y ahora muestran un precio de referencia según la ruta.',
     ],
   },
 ];

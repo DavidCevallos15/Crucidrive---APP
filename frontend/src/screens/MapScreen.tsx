@@ -29,7 +29,8 @@ import { LoadingSpinner } from '../components/LoadingSpinner';
 import { useLocation } from '../hooks/useLocation';
 import { useSocket } from '../hooks/useSocket';
 import { useTariff } from '../hooks/useTariff';
-import { REFERENCIA_ENCOMIENDA } from '../utils/tarifa';
+import { useReferenciaEncomienda } from '../hooks/useReferenciaEncomienda';
+import { textoReferencia } from '../utils/referenciaEncomienda';
 import { useMapRegion } from '../hooks/useMapRegion';
 import { useViajePasajero } from '../hooks/useViajePasajero';
 import { useConductorDelViaje } from '../hooks/useConductorDelViaje';
@@ -196,6 +197,7 @@ export const MapScreen: React.FC = () => {
   );
   const origen = resolverOrigen(origenElegido, gps);
   const tarifa = useTariff(origen, isParcel ? null : destino, passengers);
+  const referencia = useReferenciaEncomienda(origen, isParcel ? destino : null);
 
   // Distancia en línea recta del conductor al punto de partida (004, criterio 13; P17).
   const posicionConductor = conductorDelViaje.posicion;
@@ -694,6 +696,7 @@ export const MapScreen: React.FC = () => {
               {!isParcel && tarifa.lista && <Text style={styles.rideCurrency}>USD</Text>}
             </View>
 
+            {isParcel && <Text style={styles.searchHint}>{textoReferencia(referencia)}</Text>}
             {!isParcel && !!tarifa.nota && <Text style={styles.searchHint}>{tarifa.nota}</Text>}
 
             {/* Detalles del viaje */}
@@ -755,7 +758,7 @@ export const MapScreen: React.FC = () => {
             </View>
 
             {isParcel && <View style={styles.parcelForm}>
-              <Text style={styles.searchHint}>Acuerda el precio por chat antes de entregar el paquete. {REFERENCIA_ENCOMIENDA} Los datos de entrega se comparten con el conductor solo cuando acepta.</Text>
+              <Text style={styles.searchHint}>Acuerda el precio por chat antes de entregar el paquete. Los datos de entrega se comparten con el conductor solo cuando acepta.</Text>
               <GlassInput label="¿Qué vas a enviar?" leadingIcon="cube-outline" placeholder="Describe el contenido y tamaño" value={parcelDescription} onChangeText={setParcelDescription} maxLength={200} />
               <GlassInput label="¿Quién recibe?" leadingIcon="person-outline" placeholder="Nombre de la persona que recibe" value={recipient} onChangeText={setRecipient} maxLength={100} />
               <CheckboxRow label="Tengo autorización para compartir estos datos de entrega con el conductor asignado." checked={authorized} onChange={setAuthorized} />

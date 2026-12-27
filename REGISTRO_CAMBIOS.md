@@ -2,6 +2,15 @@
 
 ## HISTORIAL DE LOGS:
 
+## [2.2.0] - 2026-12-27 (Hora Local)
+
+### feat(024): precio de referencia de encomiendas por ruta (Enmienda 1)
+- **Pedido:** David, 27 dic 2026, con la lista oficial que usa el conductor. Solo encomiendas y solo como referencia: siguen a convenir (D-14). Los viajes no cambian.
+- **BD (0024):** `puntos_encomienda`, `rutas_encomienda`, recargo nocturno de 0,50 y `referencia_encomienda`. Ida y vuelta cuestan igual.
+- **App:** la ficha de encomienda muestra la referencia de la ruta y la guía de tarifas, la lista completa. Reemplaza «el doble del pasaje», que quedaba en la mitad en rutas cortas y en el doble a La Boca.
+- **Pruebas:** `rls_012.sql` (22), `rls_001` a `rls_011` en verde, frontend 659/659, backend 540/540.
+- **Pendiente:** Playa Kids, sin ubicación.
+
 ## [2.1.0] - 2026-12-27 (Hora Local)
 
 ### feat(024): tarifas y novedades en Ayuda y Acerca de

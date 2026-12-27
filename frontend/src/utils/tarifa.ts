@@ -86,6 +86,3 @@ export const notaTarifa = (c: Cotizacion, pasajeros: number): string => {
   if (c.nocturna) return 'Tarifa nocturna';
   return c.destinoEspecial ? `Tarifa de ${c.destinoEspecial}` : '';
 };
-
-/** Referencia para encomiendas (024, R6): orienta, no fija el precio (D-14). */
-export const REFERENCIA_ENCOMIENDA = 'Suele costar el doble del pasaje; si ocupa mucho espacio, un poco más.';
