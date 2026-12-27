@@ -90,7 +90,7 @@ export const referenciaEnSector = (texto: string, sectorId: string) => {
 const centroSector = (id: string): Coordenadas | null => SECTORS.find((s) => s.id === id)?.center ?? null;
 
 /**
- * Cuerpo de POST /api/viajes/solicitar. No lleva precio: lo calcula la BD (D-08).
+ * Cuerpo de POST /api/viajes/solicitar. No lleva precio: lo calcula la BD (D-23).
  * Con un lugar solo va su id; la BD toma coordenadas, nombre y sector (criterio 19).
  * Lanza un error si un sector no existe (no debería pasar con la UI).
  */

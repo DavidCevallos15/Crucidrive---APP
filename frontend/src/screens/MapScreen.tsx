@@ -29,6 +29,7 @@ import { LoadingSpinner } from '../components/LoadingSpinner';
 import { useLocation } from '../hooks/useLocation';
 import { useSocket } from '../hooks/useSocket';
 import { useTariff } from '../hooks/useTariff';
+import { REFERENCIA_ENCOMIENDA } from '../utils/tarifa';
 import { useMapRegion } from '../hooks/useMapRegion';
 import { useViajePasajero } from '../hooks/useViajePasajero';
 import { useConductorDelViaje } from '../hooks/useConductorDelViaje';
@@ -100,7 +101,7 @@ const PLANO_ALTO_MIN = 120;
  * - Mapa interactivo a pantalla completa con marcadores de tricimotos
  * - Sector y SOS en la cabecera fija de la hoja inferior
  * - Elección de destino y de origen (GPS, lugar o sector; paso 003, criterio 21)
- * - Ficha con el total (0,50 USD por persona) y el estado de la solicitud:
+ * - Ficha con el total (según destino, personas y horario) y el estado de la solicitud:
  *   "Buscando tricimoto…", "sin conductor" con "Volver a pedir" y "aceptado" (criterios 10, 11, 16)
  *
  * Diseño: DESIGN.md §3.B — Panel del Mapa y Ficha de Destino
@@ -187,8 +188,6 @@ export const MapScreen: React.FC = () => {
     }, 450);
   }, [getCurrentPosition, router]);
 
-  const { formattedPrice, formattedPricePerPerson } = useTariff(passengers);
-
   const zona = estadoZona(userCoords);
   const fueraDeZona = zona === 'fuera';
   const gps: Gps = useMemo(
@@ -196,6 +195,7 @@ export const MapScreen: React.FC = () => {
     [userCoords, currentSectorId]
   );
   const origen = resolverOrigen(origenElegido, gps);
+  const tarifa = useTariff(origen, isParcel ? null : destino, passengers);
 
   // Distancia en línea recta del conductor al punto de partida (004, criterio 13; P17).
   const posicionConductor = conductorDelViaje.posicion;
@@ -683,23 +683,25 @@ export const MapScreen: React.FC = () => {
               onPlegar={plegar}
               onDesplegar={desplegar}
               cabecera={safetyHeader}
-              resumen={isParcel ? 'Encomienda · precio a convenir' : `Total ${formattedPrice} USD`}
+              resumen={isParcel ? 'Encomienda · precio a convenir' : `Total: ${tarifa.formattedPrice}`}
             >
             <HojaDesplazable maxHeight={sheetMaxHeight} contentContainerStyle={[styles.sheetBody, { paddingBottom: (conBarra ? 0 : insets.bottom) + SPACING.md }]} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
             {serviceSelector}
             {/* Encabezado con el total */}
             <View style={styles.rideHeader}>
               <Text style={styles.rideLabel}>{isParcel ? 'Encomienda' : 'Total'}</Text>
-              <Text style={[styles.ridePrice, isParcel && styles.parcelPrice]}>{isParcel ? 'Precio a convenir' : formattedPrice}</Text>
-              {!isParcel && <Text style={styles.rideCurrency}>USD</Text>}
+              <Text style={[styles.ridePrice, (isParcel || !tarifa.lista) && styles.parcelPrice]}>{isParcel ? 'Precio a convenir' : tarifa.formattedPrice}</Text>
+              {!isParcel && tarifa.lista && <Text style={styles.rideCurrency}>USD</Text>}
             </View>
+
+            {!isParcel && !!tarifa.nota && <Text style={styles.searchHint}>{tarifa.nota}</Text>}
 
             {/* Detalles del viaje */}
             <View style={styles.routeDetails}>
               {!isParcel && <View style={styles.routeRow}>
                 <Ionicons name="people" size={16} color={COLORS.primary} />
                 <Text style={styles.routeText}>
-                  Pasajeros ({formattedPricePerPerson} c/u)
+                  {tarifa.formattedPricePerPerson ? `Pasajeros (${tarifa.formattedPricePerPerson} c/u)` : 'Pasajeros'}
                 </Text>
                 <PressableScale
                   accessibilityRole="button"
@@ -753,7 +755,7 @@ export const MapScreen: React.FC = () => {
             </View>
 
             {isParcel && <View style={styles.parcelForm}>
-              <Text style={styles.searchHint}>Acuerda el precio por chat antes de entregar el paquete. Los datos de entrega se comparten con el conductor solo cuando acepta.</Text>
+              <Text style={styles.searchHint}>Acuerda el precio por chat antes de entregar el paquete. {REFERENCIA_ENCOMIENDA} Los datos de entrega se comparten con el conductor solo cuando acepta.</Text>
               <GlassInput label="¿Qué vas a enviar?" leadingIcon="cube-outline" placeholder="Describe el contenido y tamaño" value={parcelDescription} onChangeText={setParcelDescription} maxLength={200} />
               <GlassInput label="¿Quién recibe?" leadingIcon="person-outline" placeholder="Nombre de la persona que recibe" value={recipient} onChangeText={setRecipient} maxLength={100} />
               <CheckboxRow label="Tengo autorización para compartir estos datos de entrega con el conductor asignado." checked={authorized} onChange={setAuthorized} />

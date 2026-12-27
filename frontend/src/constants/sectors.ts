@@ -2,7 +2,7 @@
  * Sectores geográficos de Crucita, Manabí — Ecuador.
  *
  * Los sectores sirven para ubicar al usuario y despachar tricimotos cercanas.
- * NO fijan el precio: en Crucita se cobra por persona (D-08), sin importar la ruta.
+ * El precio lo calcula el servidor según destino, personas y horario (024, D-23).
  * Los 5 centros son pines reales marcados en Google Maps (migración 0009).
  */
 
@@ -59,21 +59,8 @@ export const SECTORS: Sector[] = [
   },
 ];
 
-/** Precio por persona en USD. Solo para mostrar; el servidor fija el cobro real. */
-export const PRICE_PER_PERSON_USD = 0.5;
-
 /** Tope de pasajeros por solicitud (barrera técnica; igual al CHECK de la BD). */
 export const MAX_PASSENGERS = 20;
-
-/**
- * Total estimado del viaje: precio por persona × número de pasajeros.
- * No depende del origen, el destino ni la distancia.
- * @param passengers - Número de personas (entero ≥ 1)
- */
-export const calculateFare = (passengers: number): number => {
-  const people = Number.isInteger(passengers) && passengers >= 1 ? passengers : 1;
-  return Math.round(people * PRICE_PER_PERSON_USD * 100) / 100;
-};
 
 /**
  * Determina el sector más cercano a unas coordenadas dadas.

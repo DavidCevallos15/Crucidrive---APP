@@ -30,7 +30,7 @@ export const TUTORIALES: Record<TutorialId, Tutorial> = {
     pasos: [
       { icono: 'search-outline', titulo: 'Dinos a dónde vas', texto: 'Escribe un lugar conocido (farmacia, muelle, las letras) o elige un sector de Crucita.' },
       { icono: 'navigate-outline', titulo: 'Confirma desde dónde sales', texto: 'Usamos tu ubicación si la permites. Si no, elige el sector y escribe una referencia para que el conductor te encuentre.' },
-      { icono: 'people-outline', titulo: 'Revisa pasajeros y total', texto: 'Antes de pedir ves el total del viaje según cuántas personas van. Pagas al conductor al llegar.' },
+      { icono: 'people-outline', titulo: 'Revisa pasajeros y total', texto: 'Antes de pedir ves el total del viaje según el destino, cuántas personas van y la hora. Pagas al conductor al llegar.' },
       { icono: 'time-outline', titulo: 'Espera bajo techo', texto: 'Te avisamos cuando un conductor acepte. Verás su nombre, su placa y por dónde viene; no tienes que esperar en la calle.' },
       { icono: 'shield-checkmark-outline', titulo: 'Tu seguridad primero', texto: 'Si algo va mal, mantén SOS 2 segundos: abre la llamada al 911. La app no reemplaza al 911.' },
     ],
@@ -41,7 +41,7 @@ export const TUTORIALES: Record<TutorialId, Tutorial> = {
     pasos: [
       { icono: 'cube-outline', titulo: 'Recogida y entrega', texto: 'Indica dónde recogemos el paquete y dónde lo entregamos, con un lugar o un sector.' },
       { icono: 'create-outline', titulo: 'Qué envías y quién recibe', texto: 'Describe el contenido y escribe el nombre de quien recibe. El conductor ve estos datos solo cuando acepta.' },
-      { icono: 'chatbubbles-outline', titulo: 'Acuerden el precio', texto: 'El precio de una encomienda se acuerda por el chat con el conductor, antes de entregarle el paquete.' },
+      { icono: 'chatbubbles-outline', titulo: 'Acuerden el precio', texto: 'El precio de una encomienda se acuerda por el chat con el conductor, antes de entregarle el paquete. Suele costar el doble del pasaje.' },
       { icono: 'checkmark-done-outline', titulo: 'Sigue la entrega', texto: 'Sigue al conductor en el mapa y escríbele por el chat hasta la entrega. Solo envía cosas que quepan y viajen seguras en una tricimoto.' },
     ],
   },

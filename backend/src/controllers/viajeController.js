@@ -19,8 +19,8 @@ const tieneCoordenadas = (p) => p != null && p.lat != null && p.lng != null;
 
 /**
  * Crea una nueva solicitud de viaje para el pasajero autenticado y arranca el despacho (paso 003).
- * El cobro es por persona (D-08): la tarifa NO se envía ni se calcula aquí;
- * la fija un trigger de la BD como precio_por_persona × pasajeros.
+ * La tarifa NO se envía ni se calcula aquí: la fija un trigger de la BD según destino,
+ * personas y horario (D-23, cotizar_viaje).
  * Con un lugar del catálogo, la BD toma sus coordenadas, su nombre y su sector (criterio 19);
  * sin sector, la BD usa el del centro más cercano.
  * Cuerpo: { origen?, destino?, lugarOrigenId?, lugarDestinoId?, pasajeros?, sectorOrigenId?,

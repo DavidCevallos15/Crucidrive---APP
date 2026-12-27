@@ -2,6 +2,16 @@
 
 ## HISTORIAL DE LOGS:
 
+## [2.0.0] - 2026-12-27 (Hora Local)
+
+### feat(024): tarifas por destino, mínimo por viaje y tarifa nocturna
+- **Pedido:** David, 26 dic 2026, con los precios que le pasó un conductor de Crucita. Spec en `specs/024-tarifas-por-destino/`; modifica D-08 (D-23).
+- **BD (0023):** `tarifas_destino`, horario nocturno en `zonas` y `cotizar_viaje`, la única fórmula: la usan la app y el trigger que cobra. La Boca 1,50 por persona con mínimo de 3,00; Las Gilces, Mirador y La Sequita 1,00; de 22:00 a 05:00, mínimo 1,00 por persona.
+- **App:** el total sale del servidor y explica el motivo («Tarifa nocturna», «Mínimo $3.00 por viaje»). Sin conexión dice «Se calcula al pedir». Encomiendas a convenir, con una referencia.
+- **Web:** términos 1.1.
+- **Pruebas:** `rls_011.sql` (27), `rls_001` a `rls_010` en verde, `frontend/tests/tarifa024.test.ts` (7). Frontend 650/650, `tsc --noEmit` sin errores.
+- **Pendiente:** confirmar valores, aplicar la 0023 en producción y publicar el EAS Update. Puerto Higuerón, sin ubicación todavía.
+
 ## [1.99.0] - 2026-12-26 (Hora Local)
 
 ### feat(023): APK directo con enlace permanente (Enmienda 1)

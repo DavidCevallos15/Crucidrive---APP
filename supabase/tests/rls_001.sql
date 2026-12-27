@@ -1,6 +1,8 @@
 -- Pruebas de RLS del paso 001. Debe terminar con 'RLS: TODAS LAS PRUEBAS TERMINARON' y todas las filas en t.
 \set ON_ERROR_STOP 1
 \set QUIET 1
+-- Sin tarifa nocturna (0023): estas pruebas comprueban el precio normal a cualquier hora.
+update zonas set precio_noche = null, noche_desde = null, noche_hasta = null;
 insert into auth.users values ('11111111-1111-1111-1111-111111111111'),('22222222-2222-2222-2222-222222222222'),('33333333-3333-3333-3333-333333333333'),('44444444-4444-4444-4444-444444444444');
 
 create or replace function pg_temp.como(uid text) returns void language plpgsql as $$
@@ -62,7 +64,8 @@ select count(*) = 1 as pasajero_ve_solo_disponibles from tricimotos;
 \echo '--- viajes ---'
 -- Un viaje activo por pasajero (0012): el de 3 pasajeros se prueba y se cancela antes del otro.
 insert into viajes (id, pasajero_id, origen, destino, pasajeros, destino_descripcion) values ('aaaaaaaa-0000-0000-0000-000000000002','11111111-1111-1111-1111-111111111111', extensions.st_geogfromtext('SRID=4326;POINT(-80.5375 -0.8706)'), extensions.st_geogfromtext('SRID=4326;POINT(-80.5400 -0.8350)'), 3, 'Frente al muelle');
-select tarifa = 1.50 as tarifa_tres_pasajeros_ok from viajes where id = 'aaaaaaaa-0000-0000-0000-000000000002';
+-- El destino cae en el sector Las Gilces: 1,00 por persona desde la 0023.
+select tarifa = 3.00 as tarifa_tres_pasajeros_ok from viajes where id = 'aaaaaaaa-0000-0000-0000-000000000002';
 select pg_temp.debe_fallar($q$insert into viajes (pasajero_id, origen, destino, pasajeros) values ('11111111-1111-1111-1111-111111111111', extensions.st_geogfromtext('SRID=4326;POINT(0 0)'), extensions.st_geogfromtext('SRID=4326;POINT(0 0)'), 0)$q$, 'viaje con 0 pasajeros');
 select pg_temp.debe_fallar($q$update viajes set pasajeros=1 where id='aaaaaaaa-0000-0000-0000-000000000002'$q$, 'pasajero cambia el numero de pasajeros');
 -- Desde el 005 el estado cambia solo por funciones (cancelar mientras busca: sin motivo).

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../utils/supabaseClient';
 import { authFetch } from '../utils/authFetch';
 import { API_CONFIG } from '../constants/config';
-import { calculateFare } from '../constants/sectors';
 import { useAuthStore } from '../store/useAuthStore';
 import { useRideStore } from '../store/useRideStore';
 import { captureAccountScope } from '../utils/accountScope';
@@ -219,7 +218,7 @@ export const useViajePasajero = (socket: Pick<ReturnType<typeof useSocket>, 'onE
         destinationSectorId: viaje?.sector_destino_id ?? '',
         destinationName: nombreDestino(solicitud.destino, solicitud.destinoNota),
         passengers: solicitud.pasajeros,
-        price: solicitud.tipoServicio === 'encomienda' ? null : Number(viaje?.tarifa ?? calculateFare(solicitud.pasajeros)),
+        price: solicitud.tipoServicio === 'encomienda' || viaje?.tarifa == null ? null : Number(viaje.tarifa),
         destinationNote: solicitud.destinoNota.trim(),
         driver: null,
         chatThreadId: null,
