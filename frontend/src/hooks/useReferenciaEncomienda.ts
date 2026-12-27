@@ -22,7 +22,11 @@ export const useReferenciaEncomienda = (origen: Origen | null, destino: Destino 
       if (!argsExactos.current) return;
       pedirReferencia(supabase as unknown as ClienteReferencia, argsExactos.current)
         .then((valor) => { if (vigente) setRespuesta({ clave, valor }); })
-        .catch((error) => console.warn('[Encomienda] No se pudo pedir la referencia:', error));
+        .catch((error) => {
+          console.warn('[Encomienda] No se pudo pedir la referencia:', error);
+          // Sin conexión no se deja una cifra vieja: pudo empezar el recargo nocturno (criterio 11).
+          if (vigente) setRespuesta({ clave, valor: null });
+        });
     };
     pedir();
     const id = setInterval(pedir, REINTENTO_MS);

@@ -27,6 +27,10 @@ describe('024 · referencia de encomiendas', () => {
     expect(SIN_REFERENCIA).not.toMatch(/\d/);
   });
 
+  test('si falla una actualización, se borra la cifra anterior', () => {
+    expect(leer('src/hooks/useReferenciaEncomienda.ts')).toMatch(/\.catch\([\s\S]*setRespuesta\(\{ clave, valor: null \}\)/);
+  });
+
   test('la guía ordena las rutas y une los nombres', () => {
     const puntos = [{ id: 'los_arenales', nombre: 'Los Arenales' }, { id: 'crucita', nombre: 'Crucita' }, { id: 'la_boca', nombre: 'La Boca' }];
     expect(armarRutas(puntos, [
