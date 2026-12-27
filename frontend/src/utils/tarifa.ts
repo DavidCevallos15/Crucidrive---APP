@@ -1,5 +1,4 @@
 import type { Coordenadas, Destino, Origen } from './solicitud';
-import { sectorDeDestino, sectorDeOrigen } from './solicitud';
 import { SECTORS } from '../constants/sectors';
 
 /**
@@ -20,8 +19,6 @@ export interface ArgsCotizar {
   p_origen_lng: number;
   p_destino_lat: number;
   p_destino_lng: number;
-  p_sector_origen: string | null;
-  p_sector_destino: string | null;
   p_pasajeros: number;
 }
 
@@ -47,7 +44,7 @@ const punto = (p: Origen | Destino): Coordenadas | null => {
   return SECTORS.find((s) => s.id === p.sectorId)?.center ?? null;
 };
 
-/** Argumentos con los mismos puntos y sectores que enviará el pedido; null si falta una punta. */
+/** Argumentos con los mismos puntos que enviará el pedido; null si falta una punta. El sector lo saca el servidor. */
 export const argsCotizar = (origen: Origen | null, destino: Destino | null, pasajeros: number): ArgsCotizar | null => {
   if (!origen || !destino) return null;
   const o = punto(origen);
@@ -58,9 +55,6 @@ export const argsCotizar = (origen: Origen | null, destino: Destino | null, pasa
     p_origen_lng: o.lng,
     p_destino_lat: d.lat,
     p_destino_lng: d.lng,
-    // Con un lugar, el servidor usa el centro más cercano y no el sector del cliente: igual aquí.
-    p_sector_origen: origen.tipo === 'lugar' ? null : sectorDeOrigen(origen),
-    p_sector_destino: destino.tipo === 'lugar' ? null : sectorDeDestino(destino),
     p_pasajeros: pasajeros,
   };
 };

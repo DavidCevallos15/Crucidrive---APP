@@ -18,11 +18,10 @@ describe('024 · cotización', () => {
   test('usa los mismos puntos que el pedido: centro del sector, GPS o lugar', () => {
     expect(argsCotizar({ tipo: 'gps', coords: { lat: -0.87, lng: -80.54 }, sectorId: 'malecon' }, { tipo: 'sector', sectorId: 'la_boca' }, 2)).toEqual({
       p_origen_lat: -0.87, p_origen_lng: -80.54, p_destino_lat: -0.80147852, p_destino_lng: -80.52098189,
-      p_sector_origen: 'malecon', p_sector_destino: 'la_boca', p_pasajeros: 2,
+      p_pasajeros: 2,
     });
-    // Con un lugar, el sector lo decide el servidor (igual que al crear el viaje).
     expect(argsCotizar({ tipo: 'sector', sectorId: 'malecon' }, { tipo: 'lugar', lugar }, 1)).toMatchObject({
-      p_destino_lat: -0.8676, p_destino_lng: -80.5071, p_sector_destino: null,
+      p_destino_lat: -0.8676, p_destino_lng: -80.5071,
     });
   });
 

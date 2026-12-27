@@ -44,15 +44,14 @@ create policy tarifas_destino_select on public.tarifas_destino for select to ano
 create function public.cotizar_viaje(
   p_origen_lat double precision, p_origen_lng double precision,
   p_destino_lat double precision, p_destino_lng double precision,
-  p_sector_origen text default null, p_sector_destino text default null,
   p_pasajeros integer default 1, p_momento timestamptz default now())
 returns table (total numeric, por_persona numeric, minimo numeric, nocturna boolean, destino_especial text)
 language plpgsql stable security invoker set search_path = '' as $$
 declare
   v_origen  extensions.geography := extensions.st_setsrid(extensions.st_makepoint(p_origen_lng, p_origen_lat), 4326)::extensions.geography;
   v_destino extensions.geography := extensions.st_setsrid(extensions.st_makepoint(p_destino_lng, p_destino_lat), 4326)::extensions.geography;
-  v_sector_o text := p_sector_origen;
-  v_sector_d text := p_sector_destino;
+  v_sector_o text;
+  v_sector_d text;
   v_zona public.zonas;
   v_hora time := (p_momento at time zone 'America/Guayaquil')::time;
   v_noche boolean;
@@ -61,14 +60,12 @@ begin
   if p_pasajeros is null or p_pasajeros not between 1 and 20 then
     raise exception 'pasajeros_no_validos' using errcode = 'check_violation';
   end if;
-  if v_sector_o is null then
-    select s.id into v_sector_o from public.sectores s where s.centro is not null
-     order by extensions.st_distance(s.centro, v_origen) limit 1;
-  end if;
-  if v_sector_d is null then
-    select s.id into v_sector_d from public.sectores s where s.centro is not null
-     order by extensions.st_distance(s.centro, v_destino) limit 1;
-  end if;
+  -- El sector sale siempre del punto. El que manda el cliente no cuenta para el precio: podría
+  -- decir «Malecón» con el punto en La Boca y pagar la tarifa normal.
+  select s.id into v_sector_o from public.sectores s where s.centro is not null
+   order by extensions.st_distance(s.centro, v_origen) limit 1;
+  select s.id into v_sector_d from public.sectores s where s.centro is not null
+   order by extensions.st_distance(s.centro, v_destino) limit 1;
 
   select z.* into v_zona from public.zonas z
    where z.activa and (v_sector_o is null
@@ -104,11 +101,11 @@ begin
   return next;
 end;
 $$;
-revoke all on function public.cotizar_viaje(double precision, double precision, double precision, double precision, text, text, integer, timestamptz) from public;
-grant execute on function public.cotizar_viaje(double precision, double precision, double precision, double precision, text, text, integer, timestamptz) to anon, authenticated, service_role;
+revoke all on function public.cotizar_viaje(double precision, double precision, double precision, double precision, integer, timestamptz) from public;
+grant execute on function public.cotizar_viaje(double precision, double precision, double precision, double precision, integer, timestamptz) to anon, authenticated, service_role;
 
 -- El cobro lo sigue fijando la BD al crear el viaje. viajes_completar corre antes (orden
--- alfabético) y ya dejó el punto y el sector del lugar elegido: el cliente no puede moverlos.
+-- alfabético) y ya dejó el punto del lugar elegido: el cliente no puede moverlo.
 create or replace function private.fijar_tarifa_viaje()
 returns trigger language plpgsql set search_path = '' as $$
 begin
@@ -120,7 +117,7 @@ begin
   select c.total into new.tarifa from public.cotizar_viaje(
     extensions.st_y(new.origen::extensions.geometry),  extensions.st_x(new.origen::extensions.geometry),
     extensions.st_y(new.destino::extensions.geometry), extensions.st_x(new.destino::extensions.geometry),
-    new.sector_origen_id, new.sector_destino_id, new.pasajeros, now()) c;
+    new.pasajeros, now()) c;
   return new;
 end;
 $$;

@@ -15,7 +15,7 @@ La app cobraba 0,50 USD por persona a cualquier destino. Un conductor de Crucita
 2. **Dado** un viaje al Mirador, La Sequita o Las Gilces, **cuando** se cotiza, **entonces** cuesta 1,00 USD por persona, a la ida y a la vuelta. Dentro del mismo lugar, el precio es el normal.
 3. **Dado** un viaje a La Boca, **cuando** va una persona o van dos, **entonces** cuesta 3,00 USD en total; desde la tercera, 1,50 USD por persona.
 4. **Dado** un viaje entre las 22:00 y las 05:00, **cuando** el precio por persona es menor a 1,00 USD, **entonces** sube a 1,00 USD. No se suma a un destino que ya cuesta eso o más.
-5. **Dado** cualquier viaje, **cuando** se crea, **entonces** el servidor cobra con la misma regla con la que cotizó, aunque el cliente envíe otro valor.
+5. **Dado** cualquier viaje, **cuando** se crea, **entonces** el servidor cobra con la misma regla con la que cotizó, aunque el cliente envíe otro valor u otro sector: el precio sale de las coordenadas.
 6. **Dado** un visitante o un usuario, **cuando** consulta, **entonces** puede cotizar y leer las tarifas, pero no cambiarlas.
 7. **Dado** que David cambia o apaga una tarifa, **cuando** alguien cotiza, **entonces** ve el precio nuevo sin actualizar la app.
 8. **Dado** que no hay conexión o el servidor no responde, **cuando** el pasajero mira el total, **entonces** lee «Se calcula al pedir», nunca un precio inventado.
