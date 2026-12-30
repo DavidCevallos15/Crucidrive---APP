@@ -2,6 +2,16 @@
 
 ## HISTORIAL DE LOGS:
 
+## [2.2.1] - 2026-12-30 (Hora Local)
+
+### fix(security): dependencias con fallas conocidas
+- **Pedido:** David, 30 dic 2026.
+- **Cambio:** `npm audit fix` sin saltos de versión mayor en las dependencias directas. Solo cambian los `package-lock.json`.
+- **Backend:** producción ya estaba en 0 fallas y sigue en 0. En desarrollo (jest) sale la crítica de `cross-spawn` y las 2 altas; quedan 18 moderadas de jest.
+- **Frontend:** de 1 crítica, 11 altas y 28 moderadas a 0 críticas, 6 altas y 22 moderadas. Expo pasa de 57.0.30 a 57.0.34 y Expo Router de 57.0.28 a 57.0.32.
+- **Pruebas:** backend 540/540 y frontend 660/660, antes y después; `typecheck`, `tsc --noEmit` y exportación web sin errores.
+- **Pendiente:** las 6 altas del frontend (`expo-router`, `query-string`, `decode-uri-component`, `css-select`, `domutils`, `image-size`) piden versiones mayores; van con Expo SDK 58. Cambian módulos nativos de Expo, así que sale en un APK nuevo, no en un EAS Update.
+
 ## [2.2.0] - 2026-12-27 (Hora Local)
 
 ### feat(024): precio de referencia de encomiendas por ruta (Enmienda 1)
